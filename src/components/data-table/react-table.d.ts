@@ -12,6 +12,8 @@ declare module "@tanstack/react-table" {
     label?: string;
     tooltip?: string | ((context: CellContext<TFeatures, TData, TValue>) => React.ReactNode);
     initialHidden?: boolean;
+    /** A column of numbers, money or percentages: its header, cells and loading skeleton line up on the end. */
+    align?: "end";
   }
 
   // v9 table state only holds registered feature slices, so the filter definitions ride on meta.

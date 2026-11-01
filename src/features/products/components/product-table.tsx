@@ -1,11 +1,12 @@
 import { m } from "@/paraglide/messages.js";
-import { DataTable, DataTableFeatures, FilterDef } from "@/components/data-table";
-import { Badge } from "@/components/ui/badge";
+import { DataTable, DataTableFeatures, DateCell, FilterDef, MoneyCell } from "@/components/data-table";
+import { StatusBadge } from "@/components/status-badge";
+import { TypeBadge } from "@/components/type-badge";
 import { getProducts, useCategoryOptions, useDeleteProduct } from "@/features/products/services";
 import { ColumnDef } from "@tanstack/react-table";
 import { Edit, Plus, Trash2 } from "lucide-react";
 import { convertCase, formatNumber } from "@/lib/utils";
-import { Product } from "@/features/products/types";
+import { CATEGORY_ICONS, Product } from "@/features/products/types";
 import { DialogButton } from "@/components/dialog-button";
 import { ProductForm } from "@/features/products/components/product-form";
 import { ConfirmDialogButton } from "@/components/confirm-dialog-button";
@@ -46,9 +47,10 @@ export const ProductTable = () => {
     () => [
       {
         accessorKey: "productId",
-        header: m.products_product_id(),
+        header: "#",
         enableSorting: true,
-        size: 90,
+        size: 60,
+        meta: { label: m.products_product_id() },
       },
       {
         accessorKey: "name",
@@ -65,7 +67,7 @@ export const ProductTable = () => {
             <span className="truncate">{row.original.name}</span>
           </div>
         ),
-        size: 260,
+        size: 240,
         meta: {
           tooltip: (context) => context.row.original.description,
         },
@@ -73,45 +75,56 @@ export const ProductTable = () => {
       {
         accessorKey: "category",
         header: m.products_category(),
-        cell: ({ row }) => <Badge variant="secondary">{categoryName(row.original.category)}</Badge>,
-        size: 150,
+        cell: ({ row }) => <TypeBadge type={row.original.category} icons={CATEGORY_ICONS} />,
+        size: 160,
+      },
+      {
+        accessorKey: "availability",
+        header: m.products_status(),
+        cell: ({ row }) => <StatusBadge status={row.original.availability} />,
+        size: 120,
       },
       {
         accessorKey: "price",
-        header: m.products_price(),
+        header: m.products_price_column(),
         enableSorting: true,
-        cell: ({ row }) => <span>${formatNumber(row.original.price, 2)}</span>,
-        size: 110,
+        cell: ({ row }) => <MoneyCell value={row.original.price} currency="USD" />,
+        size: 100,
+        meta: { align: "end" },
       },
       {
         accessorKey: "stock",
         header: m.products_stock(),
         enableSorting: true,
-        cell: ({ row }) => (
-          <span className={row.original.stock === 0 ? "font-medium text-destructive" : undefined}>
-            {formatNumber(row.original.stock, 0)}
-          </span>
-        ),
+        cell: ({ row }) => formatNumber(row.original.stock),
+        size: 70,
+        meta: { align: "end" },
+      },
+      {
+        accessorKey: "createdAt",
+        header: m.products_created(),
+        cell: ({ row }) => <DateCell value={row.original.createdAt} time={false} />,
         size: 90,
       },
       {
         id: "actions",
         enableHiding: false,
-        size: 100,
+        size: 92,
         cell: ({ row }) => (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center justify-end gap-1">
             <DialogButton
               size="icon"
               variant="ghost"
               icon={Edit}
-              aria-label={m.update_item({ item: m.products_product() })}
+              tooltip={m.update_item({ item: m.products_product() })}
               content={(close) => <ProductForm prevData={row.original} onClose={close} />}
             />
             <ConfirmDialogButton
               size="icon"
               variant="ghost"
               icon={Trash2}
-              aria-label={m.delete_item({ item: m.products_product() })}
+              className="text-destructive hover:text-destructive"
+              tooltip={m.delete_item({ item: m.products_product() })}
               onOk={() => deleteProduct(row.original.productId)}
             />
           </div>

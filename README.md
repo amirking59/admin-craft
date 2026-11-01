@@ -64,12 +64,41 @@ export const Route = createFileRoute("/_main/orders")({
 
 Columns must be stable (module scope or `useMemo`), since cells render as components.
 
+### Cells
+
+Every table writes its cells the same way (`Dash`, `DateCell` and `MoneyCell` come from `@/components/data-table`):
+
+- **Nothing**: `<Dash />`. Never "-", "N/A" or a blank cell.
+- **A timestamp**: `<DateCell value={…} />`, the date with the time-ago on hover, in the page's language. `time={false}` for a day.
+- **Money**: `<MoneyCell value={…} currency="USD" />`, the code after the amount. Never "$".
+- **Any other number**: `formatNumber(n)`.
+- **A state**: `<StatusBadge status={…} />` (`components/status-badge.tsx`). A new state word goes in its `STATUSES` map, with its message, not a variant picked at the call site.
+- **A kind**: `<TypeBadge type={…} icons={…} />` (`components/type-badge.tsx`). The icon map sits beside the type in the feature's `types.ts` (`CATEGORY_ICONS`). Kinds stay grey: colour is for states.
+
+Wherever something with icons is picked, its options carry them too: a filter option's `icon`, a `SelectField` item's `icon`, `EnumField`'s `icons`.
+
+A column of numbers or money takes `meta: { align: "end" }`, and its header, cells and loading skeleton line up on the end; ids stay at the start. One value per column: a second number (a discount) is its own column, not a line under the first. The id column's header is "#", with `meta: { label }` to name it in the View menu.
+
+Row actions go last, in `<div className="flex items-center justify-end gap-1">`, as icon-only `variant="ghost" size="icon"` buttons. `DialogButton` and `ConfirmDialogButton` take a `tooltip`, which is also their `aria-label`. Edit is the `Edit` icon; Delete is `Trash2` with `text-destructive hover:text-destructive`.
+
+The table's own tools are 32px (`size="icon-sm"`); give the buttons in `actions` `size="sm"` to match.
+
+### Totals
+
+`stats` puts a tile per total over the table, declared up front so nothing shifts when they load. The numbers come from the `additional` that `queryFn` returns with the page, and cover the whole filtered list, not just the page:
+
+```tsx
+const stats: TableStat[] = [{ key: "paid", label: m.orders_paid_usd }];
+
+<DataTable stats={stats} queryFn={getOrders} … />; // getOrders returns { items, total, additional: { paid: 1250.5 } }
+```
+
 ### Filters
 
 Pass `filters` and the table shows a filter bar above the rows:
 
-- **Pinned filters** (`pinned: true`) sit inline and apply as you type, e.g. a search box.
-- **The rest** are added from «+ Filter», a searchable list, so a table with many filters stays easy to use. Each set filter shows as a chip, e.g. «Status: Pending, Shipped». Clicking a chip edits that filter alone in a popover, and its × removes it.
+- **Pinned filters** (`pinned: true`) sit first in the table's header (on a phone, in its top row, outside the ⋮ menu) and apply as you type. That's where a table's search box goes, never behind «+ Filter». Its label says what it searches.
+- **The rest** are added from «+ Filter», a searchable list, so a table with many filters stays easy to use. Each set filter shows as a chip, e.g. «Status: Pending, Shipped». Clicking a chip edits that filter alone in a popover, and its × removes it. A «+» after the chips adds another.
 - **Changes apply at once**, as in Linear: there's no Apply button. Picking an option applies right away; typing applies after a short pause.
 
 Every filter has a `name` (its URL key), a `label` (a message function) and a `type`; the bar draws the editor for the type:

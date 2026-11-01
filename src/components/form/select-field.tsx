@@ -1,5 +1,6 @@
 import { m } from "@/paraglide/messages.js";
 import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import { FieldFrame, type FieldFrameProps } from "@/components/form/field-frame";
 import { useFieldContext } from "@/components/form/form-context";
 import {
@@ -23,6 +24,8 @@ type SelectValue = string | number;
 export interface SelectItem {
   value: SelectValue;
   label: string;
+  /** In front of its label in the list. */
+  icon?: LucideIcon;
   disabled?: boolean;
 }
 
@@ -67,6 +70,7 @@ export function SelectField({
   // labels are looked up from `items`.
   const labels = new Map(items.map((item) => [item.value, item.label]));
   const labelOf = (value: SelectValue) => labels.get(value) ?? String(value);
+  const icons = new Map(items.map((item) => [item.value, item.icon]));
   const isItemDisabled = (value: SelectValue) =>
     disableItems.includes(value) || items.some((item) => item.value === value && item.disabled);
   const value = multiple
@@ -148,16 +152,20 @@ export function SelectField({
             <>
               <ComboboxEmpty>{m.no_items_found()}</ComboboxEmpty>
               <ComboboxList>
-                {(item: SelectValue) => (
-                  <ComboboxItem
-                    key={item}
-                    value={item}
-                    disabled={isItemDisabled(item)}
-                    indicator={multiple ? "checkbox" : "check"}
-                  >
-                    {render?.(item) ?? labelOf(item)}
-                  </ComboboxItem>
-                )}
+                {(item: SelectValue) => {
+                  const Icon = icons.get(item);
+                  return (
+                    <ComboboxItem
+                      key={item}
+                      value={item}
+                      disabled={isItemDisabled(item)}
+                      indicator={multiple ? "checkbox" : "check"}
+                    >
+                      {Icon && <Icon className="text-muted-foreground" />}
+                      {render?.(item) ?? labelOf(item)}
+                    </ComboboxItem>
+                  );
+                }}
               </ComboboxList>
             </>
           )}

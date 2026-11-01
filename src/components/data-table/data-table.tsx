@@ -7,11 +7,24 @@ import { RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { DataTableFeatures, dataTableFeatures, DataTableQueryParams, FilterDef } from "@/components/data-table/types";
+import {
+  DataTableFeatures,
+  dataTableFeatures,
+  DataTableQueryParams,
+  FilterDef,
+  TableQueryFnResponse,
+  TableStat,
+} from "@/components/data-table/types";
 import { DataTableActions } from "@/components/data-table/components/data-table-actions";
 import { DataTableViewOptions } from "@/components/data-table/components/data-table-view-options";
-import { FilterBar, FilterBarProvider, FilterButton } from "@/components/data-table/components/filter-bar";
+import {
+  FilterBar,
+  FilterBarProvider,
+  FilterButton,
+  PinnedFilters,
+} from "@/components/data-table/components/filter-bar";
 import { Pagination } from "@/components/data-table/components/pagination";
+import { StatStrip } from "@/components/data-table/components/stat-strip";
 import { TableView } from "@/components/data-table/components/table-view";
 import { TableProvider } from "@/components/data-table/table-context";
 import { useDataTableQueryState } from "@/components/data-table/use-data-table-query-state";
@@ -29,10 +42,9 @@ interface DataTableProps<TData extends RowData> {
   title?: string;
   actions?: React.ReactNode[];
   queryKey: string;
-  queryFn: (params: DataTableQueryParams) => Promise<{
-    items: TData[];
-    total: number;
-  }>;
+  queryFn: (params: DataTableQueryParams) => TableQueryFnResponse<TData>;
+  /** Totals from the response's `additional`, shown over the table (see StatStrip). */
+  stats?: TableStat[];
   rowHeight?: number;
 }
 
@@ -53,6 +65,7 @@ export function DataTable<TData extends RowData>({
   title,
   actions = [],
   queryFn,
+  stats,
   rowHeight = 61,
 }: DataTableProps<TData>) {
   // Kept per table in this browser: which columns show, and the page size while the URL has none.
@@ -134,30 +147,38 @@ export function DataTable<TData extends RowData>({
     <TableProvider table={table}>
       <FilterBarProvider>
         <div>
-          <DataTableActions title={title}>
+          <DataTableActions
+            title={title}
+            search={<PinnedFilters />}
+            tools={
+              <>
+                {filters.length > 0 && <FilterButton />}
+                <DataTableViewOptions />
+
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        onClick={() => refetch({ cancelRefetch: false })}
+                        size="icon-sm"
+                        variant="outline"
+                        aria-label={m.table_refresh()}
+                      />
+                    }
+                  >
+                    <RefreshCcw className={cn(isFetching && "animate-spin")} />
+                  </TooltipTrigger>
+                  <TooltipContent>{m.table_refresh()}</TooltipContent>
+                </Tooltip>
+              </>
+            }
+          >
             {actions}
-
-            {filters.length > 0 && <FilterButton />}
-            <DataTableViewOptions />
-
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    onClick={() => refetch({ cancelRefetch: false })}
-                    size="icon-sm"
-                    variant="outline"
-                    aria-label={m.table_refresh()}
-                  />
-                }
-              >
-                <RefreshCcw className={cn(isFetching && "animate-spin")} />
-              </TooltipTrigger>
-              <TooltipContent>{m.table_refresh()}</TooltipContent>
-            </Tooltip>
           </DataTableActions>
 
           {filters.length > 0 && <FilterBar />}
+
+          {stats && <StatStrip stats={stats} values={data?.additional} loading={isPending} />}
 
           {/* Skeletons only on first load; later fetches dim the rows that are already there. */}
           <div aria-busy={isFetching} className={cn("transition-opacity", isFetching && !isPending && "opacity-60")}>

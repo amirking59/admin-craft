@@ -1,9 +1,10 @@
 import { m } from "@/paraglide/messages.js";
-import { Category, CreateProductParams, Product, UpdateProductParams } from "@/features/products/types";
+import { CATEGORY_ICONS, Category, CreateProductParams, Product, UpdateProductParams } from "@/features/products/types";
 import { DataTableQueryParams, FilterOptions, TableQueryFnResponse } from "@/components/data-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/configs/api";
+import { convertCase } from "@/lib/utils";
 
 /** DummyJSON's product, the fields the app uses. */
 interface ApiProduct {
@@ -14,9 +15,18 @@ interface ApiProduct {
   price: number;
   stock: number;
   thumbnail: string;
+  availabilityStatus: string;
+  meta: { createdAt: string };
 }
 
-const fromApi = ({ id, title, ...rest }: ApiProduct): Product => ({ productId: id, name: title, ...rest });
+const fromApi = ({ id, title, availabilityStatus, meta, ...rest }: ApiProduct): Product => ({
+  productId: id,
+  name: title,
+  // "Out of Stock" → "out_of_stock", the word StatusBadge knows it by.
+  availability: convertCase(availabilityStatus, "snake"),
+  createdAt: meta.createdAt,
+  ...rest,
+});
 const toApi = ({ name, ...rest }: CreateProductParams) => ({ title: name, ...rest });
 
 // The table's sortable columns, as the API names them.
@@ -37,7 +47,7 @@ export const getProducts = async ({ page, sort, filters }: DataTableQueryParams)
         skip: (page.index - 1) * page.size,
         sortBy: field && sortFields[field],
         order: sort && (sort.startsWith("-") ? "desc" : "asc"),
-        select: "title,description,category,price,stock,thumbnail",
+        select: "title,description,category,price,stock,thumbnail,availabilityStatus,meta",
       },
     },
   );
@@ -64,7 +74,15 @@ export const useCategories = () =>
  */
 export const useCategoryOptions = (): FilterOptions => {
   const { data, isPending } = useCategories();
-  return { items: data?.map((category) => ({ value: category.slug, label: category.name })) ?? [], loading: isPending };
+  return {
+    items:
+      data?.map((category) => ({
+        value: category.slug,
+        label: category.name,
+        icon: CATEGORY_ICONS[category.slug],
+      })) ?? [],
+    loading: isPending,
+  };
 };
 
 // DummyJSON answers these as if it saved them, but keeps nothing: the list reloads unchanged.

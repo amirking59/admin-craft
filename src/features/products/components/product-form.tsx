@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { Button } from "@/components/ui/button";
 import { revalidateLogic } from "@tanstack/react-form";
 import { z } from "zod";
-import { Product } from "@/features/products/types";
+import { CATEGORY_ICONS, Product } from "@/features/products/types";
 import { useCategories, useCreateProduct, useUpdateProduct } from "@/features/products/services";
 import { Edit, Plus } from "lucide-react";
 import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -82,7 +82,11 @@ export const ProductForm = ({ prevData, onClose }: ProductFormProps) => {
                   label={m.products_category()}
                   required
                   loading={categories.isPending}
-                  items={(categories.data ?? []).map((category) => ({ value: category.slug, label: category.name }))}
+                  items={(categories.data ?? []).map((category) => ({
+                    value: category.slug,
+                    label: category.name,
+                    icon: CATEGORY_ICONS[category.slug],
+                  }))}
                 />
               )}
             </form.AppField>

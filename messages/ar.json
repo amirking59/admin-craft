@@ -105,5 +105,16 @@
   "orders_x_products": "{x} منتجات",
   "orders_products": "المنتجات",
   "orders_add_product": "أضف منتجًا…",
-  "search_products_for": "البحث في المنتجات عن «{x}»"
+  "search_products_for": "البحث في المنتجات عن «{x}»",
+  "table_add_filter": "إضافة تصفية",
+  "status_in_stock": "متوفر",
+  "status_low_stock": "مخزون منخفض",
+  "status_out_of_stock": "غير متوفر",
+  "products_status": "الحالة",
+  "products_created": "تاريخ الإنشاء",
+  "products_price_column": "السعر",
+  "orders_discount": "الخصم",
+  "orders_units": "الوحدات",
+  "orders_paid_usd": "المدفوع (USD)",
+  "orders_discount_usd": "الخصم (USD)"
 }

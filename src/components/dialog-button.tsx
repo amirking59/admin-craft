@@ -11,13 +11,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { UnsavedChangesContext } from "@/components/form/form";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface DialogButtonProps extends Omit<ButtonProps, "onClick" | "content"> {
-  /** Visible trigger label. An icon-only trigger (no title/children) needs an `aria-label`. */
+  /** Visible trigger label. An icon-only trigger (no title/children) needs a `tooltip`. */
   title?: string;
+  /** Shown on hover, and an icon-only trigger's `aria-label`. */
+  tooltip?: string;
   icon?: LucideIcon;
   /** Dialog body; call `close` to close the dialog, e.g. after a successful submit. */
   content: (close: () => void) => ReactNode;
@@ -31,6 +34,7 @@ export interface DialogButtonProps extends Omit<ButtonProps, "onClick" | "conten
  */
 export const DialogButton = ({
   title,
+  tooltip,
   icon: Icon,
   content,
   onOpenChange,
@@ -55,13 +59,25 @@ export const DialogButton = ({
     else setOpenAndReport(newOpen);
   };
 
+  const button = <Button aria-label={!title && !children ? tooltip : undefined} {...buttonProps} />;
+  const trigger = (
+    <DialogTrigger render={tooltip ? <TooltipTrigger render={button} /> : button}>
+      {Icon && <Icon />}
+      {title}
+      {children}
+    </DialogTrigger>
+  );
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button {...buttonProps} />}>
-        {Icon && <Icon />}
-        {title}
-        {children}
-      </DialogTrigger>
+      {tooltip ? (
+        <Tooltip>
+          {trigger}
+          <TooltipContent>{tooltip}</TooltipContent>
+        </Tooltip>
+      ) : (
+        trigger
+      )}
 
       <DialogContent className={cn("sm:max-w-fit sm:min-w-[512px]", dialogClassName)}>
         <UnsavedChangesContext.Provider value={setUnsaved}>

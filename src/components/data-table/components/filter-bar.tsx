@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { useDebounceValue } from "usehooks-ts";
-import { Check, ChevronLeft, ChevronRight, ListFilter as FilterIcon, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ListFilter as FilterIcon, Plus, Search, X } from "lucide-react";
 import { useTableContext } from "@/components/data-table/table-context";
 import type { FilterDef, FilterOption, FilterOptions, FilterValue } from "@/components/data-table/types";
 import dayjs from "dayjs";
@@ -83,7 +83,8 @@ function useFilterOptions(filter: ListFilter, search: string) {
 
 /** The editor of a filter that's a field (text, number or custom), inside its form field. */
 const fieldInput = (filter: FilterDef, value: FilterValue, onChange: (value: string) => void) => {
-  if (filter.type === "text") return <TextField placeholder={filter.label()} clearable />;
+  if (filter.type === "text")
+    return <TextField icon={filter.pinned ? Search : undefined} placeholder={filter.label()} clearable />;
   if (filter.type === "number") return <RangeInputs value={value} onChange={onChange} />;
   if (filter.type === "custom") return filter.input();
   return null;
@@ -234,20 +235,25 @@ function useFilterBar() {
  * - FilterButton, in the table's header: "+ Filter" lists the unset ones, with a line to type into, so a long list
  *   stays easy to use; a text or number filter picked there shows its field in the menu, in place of the list, like
  *   Notion
- * - FilterBar, below it: pinned filters sit inline and apply as you type; the rest show once set, each as a button
- *   group (the filter, and × to remove it), the filter opening it alone in a popover
+ * - PinnedFilters, first in the header: they sit inline and apply as you type
+ * - FilterBar, below it: the rest show once set, each as a button group (the filter, and × to remove it), the filter
+ *   opening it alone in a popover, then a "+" to add another
  */
 export function FilterBarProvider({ children }: { children: React.ReactNode }) {
   return <FilterBarContext.Provider value={useFilterBarState()}>{children}</FilterBarContext.Provider>;
 }
 
-/** "+ Filter" in the table's header: an icon, with how many filters are set (pinned ones show where they are). */
-export function FilterButton() {
+/**
+ * "+ Filter": in the table's header, an icon with how many filters are set (pinned ones show where they are); `plus`,
+ * the "+" after the chips.
+ */
+export function FilterButton({ plus = false }: { plus?: boolean }) {
   const { filters, applied, addable, addingFilter, setAdding, setCustom, setFilter, liveField } = useFilterBar();
   if (addable.length === 0) return null;
 
   return (
     <AddFilterMenu
+      plus={plus}
       filters={addable}
       count={filters.filter((filter) => !filter.pinned && filter.name in applied).length}
       onPick={setAdding}
@@ -259,7 +265,19 @@ export function FilterButton() {
   );
 }
 
-/** The table's set filters, as chips (and the pinned ones, inline), with a "Custom…" date's dialog. */
+/** The pinned filters, usually the table's search box: first in its header, and on a phone in the top row. */
+export function PinnedFilters() {
+  const { pinned, liveField } = useFilterBar();
+
+  return pinned.map((filter) => (
+    // As tall as the header's small buttons (32px) rather than a form input (36px), so the row lines up.
+    <div key={filter.name} className="md:w-64 [&_[data-slot=input-group]]:h-8">
+      {liveField(filter)}
+    </div>
+  ));
+}
+
+/** The table's set filters, as chips, then a "+" to add another; and a "Custom…" date's dialog. */
 export function FilterBar() {
   const {
     table,
@@ -275,115 +293,106 @@ export function FilterBar() {
     apply,
     setFilter,
     remove,
-    liveField,
-    pinned,
     chips,
   } = useFilterBar();
 
   return (
     <>
-      {(pinned.length > 0 || chips.length > 0) && (
-        <div className="mb-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
-          {pinned.map((filter) => (
-            // As tall as the bar's small buttons (32px) rather than a form input (36px), so the row lines up.
-            <div key={filter.name} className="md:w-64 [&_[data-slot=input-group]]:h-8">
-              {liveField(filter)}
-            </div>
-          ))}
+      {chips.length > 0 && (
+        // On a phone the chips scroll sideways instead of wrapping.
+        <div className="mb-3 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
+          {chips.map((filter) => {
+            const value = applied[filter.name];
+            const label = filter.label();
 
-          {/* On a phone the chips scroll sideways instead of wrapping. */}
-          <div className="flex [scrollbar-width:none] items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
-            {chips.map((filter) => {
-              const value = applied[filter.name];
-              const label = filter.label();
-
-              return (
-                <ButtonGroup key={filter.name} className="shrink-0">
-                  <FilterEditor
-                    open={editing === filter.name}
-                    onOpenChange={(open) => {
-                      setEditing(open ? filter.name : null);
-                      if (open) setActive(filter.name);
+            return (
+              <ButtonGroup key={filter.name} className="shrink-0">
+                <FilterEditor
+                  open={editing === filter.name}
+                  onOpenChange={(open) => {
+                    setEditing(open ? filter.name : null);
+                    if (open) setActive(filter.name);
+                  }}
+                  onOpenChangeComplete={(open) => {
+                    if (!open) setActive((current) => (current === filter.name ? null : current));
+                  }}
+                  bare={!isCalendarFilter(filter)}
+                  trigger={
+                    <Button variant="outline" size="sm" className="max-w-72 min-w-28 justify-start font-normal" />
+                  }
+                  triggerContent={
+                    <>
+                      <span className="text-muted-foreground">{value ? `${label}:` : label}</span>
+                      {value && (
+                        <span className="truncate font-medium">
+                          {formatFilterValue(filter, value, optionsOf(filter))}
+                        </span>
+                      )}
+                    </>
+                  }
+                >
+                  {/* Every change applies at once, like Linear: picking an option right away, typing after a pause. */}
+                  <form.AppField
+                    name={filter.name}
+                    listeners={{
+                      onChange: () => {
+                        filter.onValueChange?.(form);
+                        apply();
+                      },
+                      onChangeDebounceMs: isListFilter(filter) || isCalendarFilter(filter) ? 0 : 300,
                     }}
-                    onOpenChangeComplete={(open) => {
-                      if (!open) setActive((current) => (current === filter.name ? null : current));
-                    }}
-                    bare={!isCalendarFilter(filter)}
-                    trigger={
-                      <Button variant="outline" size="sm" className="max-w-72 min-w-28 justify-start font-normal" />
-                    }
-                    triggerContent={
-                      <>
-                        <span className="text-muted-foreground">{value ? `${label}:` : label}</span>
-                        {value && (
-                          <span className="truncate font-medium">
-                            {formatFilterValue(filter, value, optionsOf(filter))}
-                          </span>
-                        )}
-                      </>
-                    }
                   >
-                    {/* Every change applies at once, like Linear: picking an option right away, typing after a pause. */}
-                    <form.AppField
-                      name={filter.name}
-                      listeners={{
-                        onChange: () => {
-                          filter.onValueChange?.(form);
-                          apply();
-                        },
-                        onChangeDebounceMs: isListFilter(filter) || isCalendarFilter(filter) ? 0 : 300,
-                      }}
-                    >
-                      {(field) =>
-                        isListFilter(filter) ? (
-                          <FilterOptionsList
-                            open={editing === filter.name}
-                            filter={filter}
-                            value={field.state.value}
-                            onChange={(next, close) => {
-                              field.handleChange(next);
-                              if (close) setEditing(null);
-                            }}
-                          />
-                        ) : isCalendarFilter(filter) ? (
-                          <FilterCalendar
-                            range={filter.type === "dateRange"}
-                            value={field.state.value}
-                            onChange={(next) => {
-                              field.handleChange(next);
-                              setEditing(null);
-                            }}
-                          />
-                        ) : (
-                          <FieldEditor label={label}>
-                            {fieldInput(filter, field.state.value, field.handleChange)}
-                          </FieldEditor>
-                        )
-                      }
-                    </form.AppField>
-                  </FilterEditor>
+                    {(field) =>
+                      isListFilter(filter) ? (
+                        <FilterOptionsList
+                          open={editing === filter.name}
+                          filter={filter}
+                          value={field.state.value}
+                          onChange={(next, close) => {
+                            field.handleChange(next);
+                            if (close) setEditing(null);
+                          }}
+                        />
+                      ) : isCalendarFilter(filter) ? (
+                        <FilterCalendar
+                          range={filter.type === "dateRange"}
+                          value={field.state.value}
+                          onChange={(next) => {
+                            field.handleChange(next);
+                            setEditing(null);
+                          }}
+                        />
+                      ) : (
+                        <FieldEditor label={label}>
+                          {fieldInput(filter, field.state.value, field.handleChange)}
+                        </FieldEditor>
+                      )
+                    }
+                  </form.AppField>
+                </FilterEditor>
 
-                  {value && (
-                    <Button
-                      variant="outline"
-                      size="icon-sm"
-                      aria-label={m.remove_x({ x: label })}
-                      className="text-muted-foreground"
-                      onClick={() => remove(filter.name)}
-                    >
-                      <X />
-                    </Button>
-                  )}
-                </ButtonGroup>
-              );
-            })}
+                {value && (
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label={m.remove_x({ x: label })}
+                    className="text-muted-foreground"
+                    onClick={() => remove(filter.name)}
+                  >
+                    <X />
+                  </Button>
+                )}
+              </ButtonGroup>
+            );
+          })}
 
-            {Object.keys(applied).length > 0 && (
-              <Button variant="ghost" size="sm" className="shrink-0" onClick={() => table.resetColumnFilters(true)}>
-                {m.table_reset_filters()}
-              </Button>
-            )}
-          </div>
+          <FilterButton plus />
+
+          {Object.keys(applied).length > 0 && (
+            <Button variant="ghost" size="sm" className="shrink-0" onClick={() => table.resetColumnFilters(true)}>
+              {m.table_reset_filters()}
+            </Button>
+          )}
         </div>
       )}
 
@@ -523,12 +532,15 @@ function FilterOptionsList({ open, filter, value, onChange }: FilterOptionsListP
         {loading ? <LoadingRows /> : m.no_items_found()}
       </ComboboxPrimitive.Empty>
       <ComboboxPrimitive.List className="max-h-72 overflow-y-auto p-1 empty:p-0">
-        {(v: string) => (
-          <ComboboxItem key={v} value={v} indicator={multiple ? "checkbox" : "check"}>
-            {icons.get(v)}
-            <span className="truncate">{labels.get(v)}</span>
-          </ComboboxItem>
-        )}
+        {(v: string) => {
+          const Icon = icons.get(v);
+          return (
+            <ComboboxItem key={v} value={v} indicator={multiple ? "checkbox" : "check"}>
+              {Icon && <Icon className="size-4 text-muted-foreground" />}
+              <span className="truncate">{labels.get(v)}</span>
+            </ComboboxItem>
+          );
+        }}
       </ComboboxPrimitive.List>
     </ComboboxPrimitive.Root>
   );
@@ -632,6 +644,8 @@ const menuItemClassName =
   "group/menu-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground";
 
 interface AddFilterMenuProps {
+  /** The "+" after the chips, rather than the header's filter icon. */
+  plus: boolean;
   filters: FilterDef[];
   /** How many filters are set, shown on the button. */
   count: number;
@@ -677,7 +691,7 @@ function FieldEditor({ label, onBack, children }: { label: string; onBack?: () =
  * "Last 7 days" …). Anything else
  * (text, a number) turns the menu into its editor, like Notion: a back button, then the field, applied as you type.
  */
-function AddFilterMenu({ filters, count, values, onPick, editor, onChange, onCustom }: AddFilterMenuProps) {
+function AddFilterMenu({ plus, filters, count, values, onPick, editor, onChange, onCustom }: AddFilterMenuProps) {
   // Closed through Base UI, not a controlled `open`: closing that way from inside the submenu leaves the trigger
   // thinking the menu is still open, so its next press does nothing.
   const actions = useRef<MenuPrimitive.Root.Actions>(null);
@@ -691,30 +705,40 @@ function AddFilterMenu({ filters, count, values, onPick, editor, onChange, onCus
             render={
               <MenuPrimitive.Trigger
                 render={
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    aria-label={count ? m.table_filter_active({ count }) : m.table_filter()}
-                    className="relative"
-                  />
+                  plus ? (
+                    // Dashed, so it reads as a slot for one more chip rather than another chip.
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label={m.table_add_filter()}
+                      className="border-dashed text-muted-foreground"
+                    />
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label={count ? m.table_filter_active({ count }) : m.table_filter()}
+                      className="relative"
+                    />
+                  )
                 }
               />
             }
           >
-            <FilterIcon />
-            {count > 0 && (
+            {plus ? <Plus /> : <FilterIcon />}
+            {!plus && count > 0 && (
               <span className="absolute -end-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
                 {count}
               </span>
             )}
           </TooltipTrigger>
-          <TooltipContent>{m.table_filter()}</TooltipContent>
+          <TooltipContent>{plus ? m.table_add_filter() : m.table_filter()}</TooltipContent>
         </Tooltip>
         <MenuPrimitive.Portal>
           {/* Stays where it opened: picking a filter can change the header's buttons (e.g. the View button showing a
-              saved view's name), which would drag it along. */}
+              saved view's name), which would drag it along. The "+" opens under the chips, in line with their start. */}
           <MenuPrimitive.Positioner
-            align="end"
+            align={plus ? "start" : "end"}
             sideOffset={4}
             disableAnchorTracking
             className="isolate z-50 outline-none"
@@ -900,7 +924,7 @@ function OptionItems({ filter, options, value, onChange }: OptionItemsProps & { 
           </span>
         </span>
       )}
-      {option.icon}
+      {option.icon && <option.icon className="size-4 shrink-0 text-muted-foreground" />}
       <span className="truncate">{option.label}</span>
       {!multiple && (
         <MenuPrimitive.CheckboxItemIndicator className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">

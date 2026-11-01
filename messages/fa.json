@@ -105,5 +105,16 @@
   "orders_x_products": "{x} محصول",
   "orders_products": "محصولات",
   "orders_add_product": "افزودن محصول…",
-  "search_products_for": "جستجوی محصولات برای «{x}»"
+  "search_products_for": "جستجوی محصولات برای «{x}»",
+  "table_add_filter": "افزودن فیلتر",
+  "status_in_stock": "موجود",
+  "status_low_stock": "موجودی کم",
+  "status_out_of_stock": "ناموجود",
+  "products_status": "وضعیت",
+  "products_created": "تاریخ ایجاد",
+  "products_price_column": "قیمت",
+  "orders_discount": "تخفیف",
+  "orders_units": "تعداد کالا",
+  "orders_paid_usd": "پرداخت‌شده (USD)",
+  "orders_discount_usd": "تخفیف (USD)"
 }

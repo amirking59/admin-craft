@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Edit, Plus, Trash2 } from "lucide-react";
-import { DataTable, DataTableFeatures, FilterDef } from "@/components/data-table";
+import { DataTable, DataTableFeatures, FilterDef, MoneyCell, TableStat } from "@/components/data-table";
 import { ConfirmDialogButton } from "@/components/confirm-dialog-button";
 import { DialogButton } from "@/components/dialog-button";
 import { formatNumber } from "@/lib/utils";
@@ -15,6 +15,15 @@ const filters: FilterDef[] = [
   { name: "customer", label: m.orders_customer, type: "select", useOptions: useCustomerOptions },
 ];
 
+const stats: TableStat[] = [
+  { key: "orders", label: m.orders_title },
+  { key: "units", label: m.orders_units },
+  { key: "paid", label: m.orders_paid_usd },
+  { key: "discount", label: m.orders_discount_usd },
+];
+
+const discountOf = (order: Order) => order.total - order.discountedTotal;
+
 export const OrderTable = () => {
   const { mutateAsync: deleteOrder } = useDeleteOrder();
 
@@ -23,9 +32,10 @@ export const OrderTable = () => {
     () => [
       {
         accessorKey: "orderId",
-        header: m.orders_order_id(),
+        header: "#",
         enableSorting: true,
-        size: 100,
+        size: 60,
+        meta: { label: m.orders_order_id() },
       },
       {
         id: "customer",
@@ -68,41 +78,46 @@ export const OrderTable = () => {
         accessorKey: "totalQuantity",
         header: m.orders_quantity(),
         enableSorting: true,
+        cell: ({ row }) => formatNumber(row.original.totalQuantity),
         size: 80,
+        meta: { align: "end" },
       },
       {
         accessorKey: "discountedTotal",
         header: m.orders_total(),
         enableSorting: true,
-        // What's paid, and the price before discounts when there were any.
-        cell: ({ row }) => (
-          <div>
-            <div className="font-medium">${formatNumber(row.original.discountedTotal, 2)}</div>
-            {row.original.discountedTotal < row.original.total && (
-              <div className="text-xs text-muted-foreground line-through">${formatNumber(row.original.total, 2)}</div>
-            )}
-          </div>
-        ),
+        // What's paid.
+        cell: ({ row }) => <MoneyCell value={row.original.discountedTotal} currency="USD" />,
+        size: 130,
+        meta: { align: "end" },
+      },
+      {
+        id: "discount",
+        accessorFn: discountOf,
+        header: m.orders_discount(),
+        cell: ({ row }) => <MoneyCell value={discountOf(row.original) || null} currency="USD" />,
         size: 120,
+        meta: { align: "end" },
       },
       {
         id: "actions",
         enableHiding: false,
-        size: 100,
+        size: 92,
         cell: ({ row }) => (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center justify-end gap-1">
             <DialogButton
               size="icon"
               variant="ghost"
               icon={Edit}
-              aria-label={m.update_item({ item: m.orders_order() })}
+              tooltip={m.update_item({ item: m.orders_order() })}
               content={(close) => <OrderForm prevData={row.original} onClose={close} />}
             />
             <ConfirmDialogButton
               size="icon"
               variant="ghost"
               icon={Trash2}
-              aria-label={m.delete_item({ item: m.orders_order() })}
+              className="text-destructive hover:text-destructive"
+              tooltip={m.delete_item({ item: m.orders_order() })}
               onOk={() => deleteOrder(row.original.orderId)}
             />
           </div>
@@ -118,6 +133,7 @@ export const OrderTable = () => {
       queryFn={getOrders}
       columns={columns}
       filters={filters}
+      stats={stats}
       title={m.orders_title()}
       actions={[
         <DialogButton

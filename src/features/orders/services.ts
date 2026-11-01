@@ -34,6 +34,18 @@ const getCustomers = () =>
       throw error;
     }));
 
+// Every cart, loaded once, for the table's totals (a real API would send them with the list, as `additional`).
+let allCarts: Promise<ApiCart[]> | null = null;
+const getAllCarts = () =>
+  (allCarts ??= api<{ carts: ApiCart[] }>("/carts", { params: { limit: 0 } })
+    .then(({ carts }) => carts)
+    .catch((error) => {
+      allCarts = null;
+      throw error;
+    }));
+
+const sumOf = (carts: ApiCart[], value: (cart: ApiCart) => number) => carts.reduce((sum, cart) => sum + value(cart), 0);
+
 const fromApi = (cart: ApiCart, users: Map<number, ApiUser>): Order => {
   const customer = users.get(cart.userId);
   return {
@@ -66,7 +78,7 @@ export const getOrders = async ({ page, sort, filters }: DataTableQueryParams): 
   const customer = typeof filters?.customer === "string" ? filters.customer : "";
   const field = sort?.replace(/^-/, "");
 
-  const [{ carts, total }, users] = await Promise.all([
+  const [{ carts, total }, users, everyCart] = await Promise.all([
     api<{ carts: ApiCart[]; total: number }>(customer ? `/carts/user/${encodeURIComponent(customer)}` : "/carts", {
       params: {
         limit: page.size,
@@ -76,9 +88,20 @@ export const getOrders = async ({ page, sort, filters }: DataTableQueryParams): 
       },
     }),
     getCustomers(),
+    getAllCarts(),
   ]);
+  const counted = customer ? everyCart.filter((cart) => String(cart.userId) === customer) : everyCart;
 
-  return { items: carts.map((cart) => fromApi(cart, users)), total };
+  return {
+    items: carts.map((cart) => fromApi(cart, users)),
+    total,
+    additional: {
+      orders: total,
+      units: sumOf(counted, (cart) => cart.totalQuantity),
+      paid: sumOf(counted, (cart) => cart.discountedTotal),
+      discount: sumOf(counted, (cart) => cart.total - cart.discountedTotal),
+    },
+  };
 };
 
 /** The customers whose name matches `search`, from the server: the customer filter's options and the form's. */

@@ -17,6 +17,8 @@ const badgeVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         success:
           "bg-emerald-500/10 text-emerald-600 focus-visible:ring-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400 dark:focus-visible:ring-emerald-500/40 [a]:hover:bg-emerald-500/20",
+        warning:
+          "bg-amber-500/10 text-amber-600 focus-visible:ring-amber-500/20 dark:bg-amber-500/20 dark:text-amber-400 dark:focus-visible:ring-amber-500/40 [a]:hover:bg-amber-500/20",
       },
     },
     defaultVariants: {

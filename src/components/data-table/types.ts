@@ -1,4 +1,5 @@
 import type { AnyFormApi } from "@tanstack/react-form";
+import type { LucideIcon } from "lucide-react";
 import {
   columnFilteringFeature,
   columnSizingFeature,
@@ -30,7 +31,7 @@ export type DataTableFeatures = typeof dataTableFeatures;
 
 export type FilterValue = string | string[];
 
-export type FilterOption = { value: string; label: string; icon?: React.ReactNode };
+export type FilterOption = { value: string; label: string; icon?: LucideIcon };
 
 /** The options a `useOptions` hook loaded. `remote`: the server matched them to the search already. */
 export type FilterOptions = { items: FilterOption[]; loading: boolean; remote?: boolean };
@@ -53,7 +54,7 @@ export type FilterDef = {
   name: string;
   /** The filter's name, on its chip and in "+ Filter". A message function, e.g. `m.orders_status`. */
   label: () => string;
-  /** Always shown in the filter bar, applied as you type (e.g. a search box), instead of behind "+ Filter". */
+  /** Always shown, first in the table's header, applied as you type (e.g. a search box), instead of behind "+ Filter". */
   pinned?: boolean;
   /**
    * How the value reads on the chip. Defaults to the options' labels, the date, or the value(s) joined with commas.
@@ -86,9 +87,16 @@ export type FilterDef = {
     }
 );
 
+/** Totals over the whole list (not just this page), sent with it. */
+export type TableAdditional = Record<string, number>;
+
+/** One tile over the table: a total from the response's `additional`, by its `key`. A message function for its label. */
+export type TableStat = { key: string; label: () => string };
+
 export type TableQueryFnResponse<T> = Promise<{
   items: T[];
   total: number;
+  additional?: TableAdditional;
 }>;
 
 export type DataTableFilters = Record<string, FilterValue>;

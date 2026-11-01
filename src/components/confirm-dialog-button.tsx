@@ -12,13 +12,16 @@ import {
 import { Button, ButtonProps } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, LucideIcon } from "lucide-react";
 import { ReactNode, useState } from "react";
 
 interface ConfirmDialogButtonProps extends Omit<ButtonProps, "onClick" | "form"> {
-  /** Visible trigger label. An icon-only trigger (no title/children) needs an `aria-label`. */
+  /** Visible trigger label. An icon-only trigger (no title/children) needs a `tooltip`. */
   title?: string;
+  /** Shown on hover, and an icon-only trigger's `aria-label`. */
+  tooltip?: string;
   icon?: LucideIcon;
   /** Runs on confirm. Return a promise (e.g. `mutation.mutateAsync(...)`): the dialog closes when it resolves
    * and stays open, ready to retry, when it rejects. */
@@ -40,6 +43,7 @@ export const ConfirmDialogButton = ({
   okVariant = "default",
   cancelTitle,
   title,
+  tooltip,
   descriptionDialog,
   icon: Icon,
   iconDialog: DialogIcon = AlertTriangle,
@@ -79,13 +83,25 @@ export const ConfirmDialogButton = ({
     }
   };
 
+  const button = <Button aria-label={!title && !children ? tooltip : undefined} {...buttonProps} />;
+  const trigger = (
+    <AlertDialogTrigger render={tooltip ? <TooltipTrigger render={button} /> : button}>
+      {Icon && <Icon />}
+      {title}
+      {children}
+    </AlertDialogTrigger>
+  );
+
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={isOpen}>
-      <AlertDialogTrigger render={<Button {...buttonProps} />}>
-        {Icon && <Icon />}
-        {title}
-        {children}
-      </AlertDialogTrigger>
+      {tooltip ? (
+        <Tooltip>
+          {trigger}
+          <TooltipContent>{tooltip}</TooltipContent>
+        </Tooltip>
+      ) : (
+        trigger
+      )}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">

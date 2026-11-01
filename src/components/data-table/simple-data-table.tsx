@@ -50,10 +50,8 @@ export function SimpleDataTable<TData extends RowData>({
   return (
     <TableProvider table={table}>
       <div>
-        <DataTableActions title={title}>
+        <DataTableActions title={title} tools={<DataTableViewOptions />}>
           {actions}
-
-          <DataTableViewOptions />
         </DataTableActions>
 
         <TableView rowHeight={rowHeight} isLoading={isLoading} />

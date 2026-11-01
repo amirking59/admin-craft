@@ -2,13 +2,15 @@ import { m } from "@/paraglide/messages.js";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { useFieldContext } from "@/components/form/form-context";
 import { FieldFrame, type FieldFrameProps } from "@/components/form/field-frame";
-import { X } from "lucide-react";
+import { LucideIcon, X } from "lucide-react";
 
 // The form owns these; use the field's validators/listeners instead of passing them. `required` marks the label.
 type BoundInputProps = "value" | "defaultValue" | "onChange" | "onBlur" | "name" | "id" | "required";
 
 interface TextFieldProps extends Omit<React.ComponentProps<"input">, BoundInputProps>, FieldFrameProps {
   clearable?: boolean;
+  /** In front of the text, e.g. a search box's magnifier. */
+  icon?: LucideIcon;
 }
 
 export function TextField({
@@ -16,6 +18,7 @@ export function TextField({
   required,
   description,
   clearable = false,
+  icon: Icon,
   disabled = false,
   ...props
 }: TextFieldProps) {
@@ -26,6 +29,12 @@ export function TextField({
   return (
     <FieldFrame label={label} required={required} description={description}>
       <InputGroup>
+        {Icon && (
+          <InputGroupAddon align="inline-start">
+            <Icon />
+          </InputGroupAddon>
+        )}
+
         <InputGroupInput
           {...props}
           disabled={disabled}
