@@ -40,7 +40,7 @@ export function TextField({
           disabled={disabled}
           id={field.name}
           name={field.name}
-          value={field.state.value ?? ""}
+          value={String(field.state.value ?? "")}
           onBlur={field.handleBlur}
           onChange={(e) => field.handleChange(e.target.value)}
           aria-invalid={isInvalid}

@@ -81,7 +81,7 @@ export function DataTableViewOptions() {
         <TooltipContent>{m.table_view()}</TooltipContent>
       </Tooltip>
       {/* Stays where it opened: saving or applying a view changes the button's width (and moves the ones beside it). */}
-      <DropdownMenuContent align="end" disableAnchorTracking className="w-64">
+      <DropdownMenuContent align="end" className="w-64">
         {naming ? (
           // Keys belong to the name field, not the menu (typing would jump through its items); Escape still closes it.
           <form
@@ -124,7 +124,7 @@ export function DataTableViewOptions() {
                   {savedViews.views.map((view) => (
                     <DropdownMenuItem
                       key={view.name}
-                      onClick={() => {
+                      onSelect={() => {
                         table.setSorting(view.sorting);
                         table.setColumnFilters(view.filters);
                       }}
@@ -144,7 +144,7 @@ export function DataTableViewOptions() {
                       </Button>
                     </DropdownMenuItem>
                   ))}
-                  <DropdownMenuItem closeOnClick={false} onClick={() => setNaming(true)}>
+                  <DropdownMenuItem closeOnSelect={false} onSelect={() => setNaming(true)}>
                     <BookmarkPlus />
                     {m.table_save_current_view()}
                   </DropdownMenuItem>
@@ -168,9 +168,9 @@ export function DataTableViewOptions() {
                 </DropdownMenuCheckboxItem>
               ))}
               <DropdownMenuItem
-                closeOnClick={false}
+                closeOnSelect={false}
                 disabled={allVisible}
-                onClick={() => columns.forEach((column) => column.toggleVisibility(true))}
+                onSelect={() => columns.forEach((column) => column.toggleVisibility(true))}
               >
                 {m.table_show_all()}
               </DropdownMenuItem>

@@ -1,9 +1,8 @@
 import dayjs from "dayjs";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, calendarInitialFocus } from "@/components/ui/calendar";
 import { inputTriggerClassName } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { DateRange } from "react-day-picker";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +34,9 @@ interface RangeDatePickerProps extends BaseDatePickerProps {
 
 type DatePickerProps = SingleDatePickerProps | RangeDatePickerProps;
 
+/** A timestamp as the calendar day it falls on, in local time, as the calendar takes it ("2026-10-16"). */
+const toDay = (timestamp: string) => dayjs(timestamp).format("YYYY-MM-DD");
+
 function DatePicker({ disabled, placeholder, mode, onChange, value, ...props }: DatePickerProps) {
   if (mode === "single") {
     return (
@@ -52,24 +54,19 @@ function DatePicker({ disabled, placeholder, mode, onChange, value, ...props }: 
           {value ? formatDate(value, false) : placeholder}
         </PopoverTrigger>
 
-        <PopoverContent className="w-auto p-0">
+        <PopoverContent className="w-auto p-0" initialFocus={calendarInitialFocus}>
           <div className="sm:flex">
             <Calendar
               mode="single"
-              defaultMonth={value ? dayjs(value).toDate() : undefined}
-              autoFocus
-              onSelect={(date) => onChange(date ? dayjs(date).toISOString() : null)}
-              selected={value ? dayjs(value).toDate() : undefined}
+              // The calendar works on days ("2026-10-16"); the field keeps the day's start as an ISO timestamp.
+              value={value ? toDay(value) : null}
+              onValueChange={(day) => onChange(typeof day === "string" ? dayjs(day).toISOString() : null)}
             />
           </div>
         </PopoverContent>
       </Popover>
     );
   } else if (mode === "range") {
-    const from = value?.from ? dayjs(value.from).toDate() : undefined;
-    const to = value?.to ? dayjs(value.to).toDate() : undefined;
-    const selectedRange = from && to ? { from, to } : undefined;
-
     return (
       <Popover>
         <PopoverTrigger
@@ -90,23 +87,18 @@ function DatePicker({ disabled, placeholder, mode, onChange, value, ...props }: 
             : placeholder}
         </PopoverTrigger>
 
-        <PopoverContent className="w-auto p-0">
+        <PopoverContent className="w-auto p-0" initialFocus={calendarInitialFocus}>
           <div className="sm:flex">
             <Calendar
               mode="range"
-              defaultMonth={from || undefined}
-              autoFocus
-              onSelect={(range) => {
-                if (range?.from && range?.to) {
-                  onChange({
-                    from: dayjs(range.from).toISOString(),
-                    to: dayjs(range.to).toISOString(),
-                  });
-                } else {
-                  onChange(null);
-                }
-              }}
-              selected={selectedRange}
+              value={value?.from && value?.to ? [toDay(value.from), toDay(value.to)] : null}
+              onValueChange={(range) =>
+                onChange(
+                  Array.isArray(range) && range.length === 2
+                    ? { from: dayjs(range[0]).toISOString(), to: dayjs(range[1]).toISOString() }
+                    : null,
+                )
+              }
             />
           </div>
         </PopoverContent>
@@ -117,4 +109,4 @@ function DatePicker({ disabled, placeholder, mode, onChange, value, ...props }: 
   return null;
 }
 
-export { DatePicker, type DatePickerProps, type DateRange };
+export { DatePicker, toDay, type DatePickerProps };

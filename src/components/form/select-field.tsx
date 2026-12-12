@@ -89,22 +89,25 @@ export function SelectField({
 
   return (
     <FieldFrame label={label} required={required} description={description}>
-      <Combobox<SelectValue, boolean>
-        items={items.map((item) => item.value)}
-        multiple={multiple}
-        value={value}
-        onValueChange={(next, details) => {
+      <Combobox<SelectValue>
+        items={items.map((item) => ({ value: item.value, label: item.label, disabled: isItemDisabled(item.value) }))}
+        itemToValue={String}
+        itemToLabel={labelOf}
+        // The props differ for one value and for several, so each branch is its own literal type.
+        {...(multiple
+          ? { multiple: true as const, value: value as SelectValue[] }
+          : { multiple: false as const, value: value as SelectValue | null })}
+        onValueChange={(next: SelectValue | SelectValue[] | null, details: { reason: string; event?: Event }) => {
           field.handleChange(next ?? "");
           // Multiple: pressing a row (not its checkbox) toggles that item like the checkbox does, then closes.
           if (multiple && isRowPress(details)) setOpen(false);
         }}
         open={open}
         onOpenChange={setOpen}
-        itemToStringLabel={labelOf}
         // Highlight the first match while typing, so Enter picks it instead of submitting the form.
         autoHighlight
-        filter={serverSearch ? null : undefined}
-        onInputValueChange={(search) => onSearchChange?.(search)}
+        filter={serverSearch ? false : undefined}
+        onQueryChange={(search) => onSearchChange?.(search)}
         disabled={disabled}
       >
         {multiple ? (
@@ -115,6 +118,7 @@ export function SelectField({
                   {chips.slice(0, multipleMaxDisplay).map((chip) => (
                     <ComboboxChip
                       key={chip}
+                      value={chip}
                       showRemove={clearable && !disabled}
                       removeLabel={m.remove_x({ x: labelOf(chip) })}
                     >
@@ -152,7 +156,7 @@ export function SelectField({
             <>
               <ComboboxEmpty>{m.no_items_found()}</ComboboxEmpty>
               <ComboboxList>
-                {(item: SelectValue) => {
+                {({ value: item }: { value: SelectValue }) => {
                   const Icon = icons.get(item);
                   return (
                     <ComboboxItem

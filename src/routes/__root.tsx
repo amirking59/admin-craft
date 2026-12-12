@@ -6,7 +6,6 @@ import { createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/reac
 import { m } from "@/paraglide/messages.js";
 import { getLocale, getTextDirection } from "@/paraglide/runtime.js";
 import { ThemeProvider } from "@/theme/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorPage } from "@/components/error-page";
 import { NotFoundPage } from "@/components/not-found-page";
@@ -50,7 +49,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <ThemeProvider>
-          <TooltipProvider>{children}</TooltipProvider>
+          {/* UI SDK tooltips group by themselves: no provider. */}
+          {children}
           <Toaster />
         </ThemeProvider>
         <Scripts />

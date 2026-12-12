@@ -93,7 +93,7 @@ export function NavUser() {
             <DropdownMenuSeparator />
 
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={logout}>
+              <DropdownMenuItem onSelect={logout}>
                 <LogOut />
                 {m.logout()}
               </DropdownMenuItem>

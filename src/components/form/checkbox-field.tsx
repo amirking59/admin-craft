@@ -17,7 +17,7 @@ export function CheckboxField({ label, required, description, disabled }: Checkb
       <Checkbox
         id={field.name}
         checked={field.state.value}
-        onCheckedChange={field.handleChange}
+        onCheckedChange={(checked) => field.handleChange(checked === true)}
         disabled={disabled}
         aria-invalid={isInvalid}
       />

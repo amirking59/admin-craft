@@ -59,29 +59,32 @@ function ProductPicker({ onPick }: { onPick: (item: Omit<OrderItem, "quantity">)
 
   return (
     <Combobox<number>
-      items={results.map((product) => product.id)}
+      items={results.map((product) => ({ value: product.id, label: product.title }))}
+      itemToValue={String}
+      itemToLabel={(id) => byId.get(id)?.title ?? ""}
       value={null}
-      inputValue={inputValue}
-      onInputValueChange={(value) => {
-        setInputValue(value);
-        setQuery(value);
+      query={inputValue}
+      onQueryChange={(value, { reason }) => {
+        // Choosing a product adds it, so the line empties for the next one rather than showing its name.
+        const next = reason === "item-press" ? "" : value;
+        setInputValue(next);
+        setQuery(next);
       }}
-      onValueChange={(id) => {
-        const product = id === null ? undefined : byId.get(id);
+      onValueChange={(id: number | number[] | null) => {
+        const product = typeof id === "number" ? byId.get(id) : undefined;
         if (product)
           onPick({ productId: product.id, title: product.title, thumbnail: product.thumbnail, price: product.price });
         setInputValue("");
       }}
-      itemToStringLabel={(id) => byId.get(id)?.title ?? ""}
       // The server matched them to the search already.
-      filter={null}
+      filter={false}
       autoHighlight
     >
       <ComboboxInput placeholder={m.orders_add_product()} aria-label={m.orders_add_product()} className="w-full" />
       <ComboboxContent>
         <ComboboxEmpty>{loading ? null : m.no_items_found()}</ComboboxEmpty>
         <ComboboxList>
-          {(id: number) => (
+          {({ value: id }: { value: number }) => (
             <ComboboxItem key={id} value={id}>
               <img src={byId.get(id)?.thumbnail} alt="" className="size-6 rounded bg-muted object-cover" />
               <span className="flex-1 truncate">{byId.get(id)?.title}</span>

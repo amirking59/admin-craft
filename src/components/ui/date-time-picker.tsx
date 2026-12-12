@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, calendarInitialFocus } from "@/components/ui/calendar";
+import { toDay } from "@/components/ui/date-picker";
 import { inputTriggerClassName } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -41,14 +42,17 @@ function DateTimePicker({ onChange, value, disabled, placeholder, ...props }: Da
         {value ? formatDate(value) : placeholder}
       </PopoverTrigger>
 
-      <PopoverContent className="w-auto p-0">
+      <PopoverContent className="w-auto p-0" initialFocus={calendarInitialFocus}>
         <div className="sm:flex">
           <Calendar
             mode="single"
-            selected={value ? dayjs(value).toDate() : undefined}
-            defaultMonth={value ? dayjs(value).toDate() : undefined}
-            onSelect={(date) => onChange(date ? dayjs(date).toISOString() : null)}
-            autoFocus
+            value={value ? toDay(value) : null}
+            // A new day keeps the time picked beside it.
+            onValueChange={(day) => {
+              if (typeof day !== "string") return onChange(null);
+              const time = value ? dayjs(value) : dayjs().startOf("day");
+              onChange(dayjs(day).hour(time.hour()).minute(time.minute()).toISOString());
+            }}
           />
           <div className="flex flex-col divide-y sm:h-[300px] sm:flex-row sm:divide-x sm:divide-y-0">
             <ScrollArea className="w-64 sm:w-auto">

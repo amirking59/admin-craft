@@ -25,7 +25,7 @@ export function Pagination() {
             }}
           >
             <SelectTrigger size="sm" className="w-20" id="rows-per-page">
-              <SelectValue placeholder={table.state.pagination.pageSize} />
+              <SelectValue placeholder={`${table.state.pagination.pageSize}`} />
             </SelectTrigger>
             <SelectContent side="top">
               <SelectGroup>

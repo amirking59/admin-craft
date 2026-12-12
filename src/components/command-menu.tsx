@@ -71,23 +71,10 @@ export function CommandMenu() {
       </Button>
 
       <CommandDialog open={open} onOpenChange={setOpen} title={m.command_title()} description={m.command_placeholder()}>
-        <Command>
-          <CommandInput placeholder={m.command_placeholder()} value={search} onValueChange={setSearch} />
+        <Command query={search} onQueryChange={setSearch}>
+          <CommandInput placeholder={m.command_placeholder()} />
           <CommandList>
             <CommandEmpty>{m.no_items_found()}</CommandEmpty>
-
-            {query && (
-              <CommandGroup heading={m.products_title()}>
-                {/* Its value holds what's typed, so it always matches. */}
-                <CommandItem
-                  value={`search-products ${query}`}
-                  onSelect={() => run(() => navigate({ to: "/products", search: { filters: { q: query } } }))}
-                >
-                  <Search />
-                  {m.search_products_for({ x: query })}
-                </CommandItem>
-              </CommandGroup>
-            )}
 
             <CommandGroup heading={m.navigation()}>
               <CommandItem onSelect={() => run(() => navigate({ to: "/" }))}>
@@ -120,6 +107,20 @@ export function CommandMenu() {
                 {m.logout()}
               </CommandItem>
             </CommandGroup>
+
+            {query && (
+              <CommandGroup heading={m.products_title()}>
+                {/* Its keywords hold what's typed, so it always matches; it's last, so a page or setting that matches wins Enter. */}
+                <CommandItem
+                  value="search-products"
+                  keywords={[query]}
+                  onSelect={() => run(() => navigate({ to: "/products", search: { filters: { q: query } } }))}
+                >
+                  <Search />
+                  {m.search_products_for({ x: query })}
+                </CommandItem>
+              </CommandGroup>
+            )}
           </CommandList>
         </Command>
       </CommandDialog>

@@ -1,4 +1,5 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import * as React from "react";
+import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
 import { cn } from "cn";
@@ -40,8 +41,9 @@ const buttonVariants = cva(
   },
 );
 
-type ButtonProps = ButtonPrimitive.Props &
+type ButtonProps = Omit<React.ComponentProps<typeof ButtonPrimitive>, "children"> &
   VariantProps<typeof buttonVariants> & {
+    children?: React.ReactNode;
     loading?: boolean;
   };
 
@@ -52,29 +54,18 @@ function Button({
   loading = false,
   disabled,
   children,
-  render,
-  nativeButton,
   ...props
 }: ButtonProps) {
   return (
     <ButtonPrimitive
-      data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       disabled={disabled || loading}
-      render={render}
-      nativeButton={nativeButton ?? render == null}
       {...props}
     >
-      {loading ? (
-        <>
-          <Loader2 className="animate-spin" />
-          {children}
-        </>
-      ) : (
-        children
-      )}
+      {loading && <Loader2 className="animate-spin" />}
+      {children}
     </ButtonPrimitive>
   );
 }

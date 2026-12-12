@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Maximize2 } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { VisuallyHidden } from "@/components/ui/visually-hidden";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 interface FullScreenImageProps {
   src: string;
@@ -34,13 +33,8 @@ export const FullScreenImage = ({
           <Maximize2 size={16} />
         </DialogTrigger>
 
-        <VisuallyHidden>
-          <DialogHeader>
-            <DialogTitle>image</DialogTitle>
-          </DialogHeader>
-        </VisuallyHidden>
-
         <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-5xl items-center justify-center overflow-hidden bg-black/90 p-0">
+          <DialogTitle className="sr-only">{alt}</DialogTitle>
           <img src={src} alt={alt} className="h-full max-h-[calc(90vh-2rem)] w-full max-w-full object-contain" />
         </DialogContent>
       </Dialog>

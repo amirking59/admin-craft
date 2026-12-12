@@ -10,7 +10,7 @@ export const ThemeSwitcher = () => {
   return (
     <DropdownMenuGroup>
       <DropdownMenuItem
-        onClick={() => {
+        onSelect={() => {
           setTheme(resolvedTheme === "dark" ? "light" : "dark");
         }}
       >

@@ -16,7 +16,7 @@ export const LocaleSelect = () => {
   return (
     <DropdownMenuGroup>
       {locales.map((locale) => (
-        <DropdownMenuItem key={locale} onClick={() => setLocale(locale)}>
+        <DropdownMenuItem key={locale} onSelect={() => setLocale(locale)}>
           <Languages className="size-[1.2rem]" />
           {localeLabels[locale]}
           {locale === currentLocale && <Check className="ms-auto size-[1.2rem] text-primary" />}
