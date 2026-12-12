@@ -271,13 +271,13 @@ export function FilterButton({ plus = false }: { plus?: boolean }) {
   );
 }
 
-/** The pinned filters, usually the table's search box: first in its header, and on a phone in the top row. */
+/** The pinned filters, usually the table's search box, in the bar over the table (see DataTableActions). */
 export function PinnedFilters() {
   const { pinned, liveField } = useFilterBar();
 
   return pinned.map((filter) => (
     // As tall as the header's small buttons (32px) rather than a form input (36px), so the row lines up.
-    <div key={filter.name} className="md:w-64 [&_[data-slot=input-group]]:h-8">
+    <div key={filter.name} className="min-w-0 flex-1 @2xl:w-64 @2xl:flex-none [&_[data-slot=input-group]]:h-8">
       {liveField(filter)}
     </div>
   ));
@@ -306,7 +306,7 @@ export function FilterBar() {
     <>
       {chips.length > 0 && (
         // On a phone the chips scroll sideways instead of wrapping.
-        <div className="mb-3 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
+        <div className="mb-4 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
           {chips.map((filter) => {
             const value = applied[filter.name];
             const label = filter.label();

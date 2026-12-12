@@ -2,97 +2,106 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
 @import "@fontsource-variable/noto-sans-arabic";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Premium minimal, after Linear and Vercel: near-black (or near-white) surfaces that step up only a few points of
+ * lightness, hairline borders instead of shadows, one indigo accent for action and focus, and colour otherwise kept for
+ * status. Every grey leans slightly cool (hue 286) so the neutrals read as one family with the indigo.
+ */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
+  --background: oklch(0.99 0.001 286);
+  --foreground: oklch(0.21 0.006 286);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.21 0.006 286);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --popover-foreground: oklch(0.21 0.006 286);
+  --primary: oklch(0.53 0.15 277);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.965 0.002 286);
+  --secondary-foreground: oklch(0.21 0.006 286);
+  --muted: oklch(0.965 0.002 286);
+  --muted-foreground: oklch(0.52 0.012 270);
+  --accent: oklch(0.955 0.004 286);
+  --accent-foreground: oklch(0.21 0.006 286);
+  --destructive: oklch(0.58 0.21 25);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --shadow-2xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 1px 2px -2px hsl(0 0% 0% / 0.1);
-  --shadow: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 1px 2px -2px hsl(0 0% 0% / 0.1);
-  --shadow-md: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 2px 4px -2px hsl(0 0% 0% / 0.1);
-  --shadow-lg: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 4px 6px -2px hsl(0 0% 0% / 0.1);
-  --shadow-xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 8px 10px -2px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.25);
+  --border: oklch(0.21 0.006 286 / 9%);
+  --input: oklch(0.21 0.006 286 / 13%);
+  --ring: oklch(0.53 0.15 277);
+  --chart-1: oklch(0.55 0.15 277);
+  --chart-2: oklch(0.72 0.1 277);
+  --chart-3: oklch(0.66 0.11 185);
+  --chart-4: oklch(0.76 0.13 75);
+  --chart-5: oklch(0.6 0.01 286);
+  /* The sidebar is the canvas, set apart by its border only. */
+  --sidebar: var(--background);
+  --sidebar-foreground: oklch(0.38 0.01 286);
+  --sidebar-primary: oklch(0.53 0.15 277);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.21 0.006 286 / 6%);
+  --sidebar-accent-foreground: oklch(0.21 0.006 286);
+  --sidebar-border: oklch(0.21 0.006 286 / 8%);
+  --sidebar-ring: oklch(0.53 0.15 277);
+  /* Only what floats casts a shadow, and softly. */
+  --shadow-2xs: 0 1px 2px oklch(0 0 0 / 4%);
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 4%);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 4%), 0 2px 6px oklch(0 0 0 / 4%);
+  --shadow: 0 1px 2px oklch(0 0 0 / 4%), 0 4px 12px oklch(0 0 0 / 6%);
+  --shadow-md: 0 1px 2px oklch(0 0 0 / 4%), 0 4px 12px oklch(0 0 0 / 6%);
+  --shadow-lg: 0 2px 4px oklch(0 0 0 / 4%), 0 8px 24px oklch(0 0 0 / 8%);
+  --shadow-xl: 0 2px 4px oklch(0 0 0 / 4%), 0 12px 32px oklch(0 0 0 / 10%);
+  --shadow-2xl: 0 24px 48px oklch(0 0 0 / 14%);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --background: oklch(0.145 0.002 286);
+  --foreground: oklch(0.94 0.003 286);
+  --card: oklch(0.175 0.003 286);
+  --card-foreground: oklch(0.94 0.003 286);
+  --popover: oklch(0.2 0.004 286);
+  --popover-foreground: oklch(0.94 0.003 286);
+  --primary: oklch(0.6 0.14 277);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.22 0.005 286);
+  --secondary-foreground: oklch(0.94 0.003 286);
+  --muted: oklch(0.22 0.005 286);
+  --muted-foreground: oklch(0.66 0.012 265);
+  --accent: oklch(0.24 0.006 286);
+  --accent-foreground: oklch(0.94 0.003 286);
+  --destructive: oklch(0.64 0.19 25);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --shadow-2xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 4px 8px -1px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 1px 2px -2px hsl(0 0% 0% / 0.1);
-  --shadow: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 1px 2px -2px hsl(0 0% 0% / 0.1);
-  --shadow-md: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 2px 4px -2px hsl(0 0% 0% / 0.1);
-  --shadow-lg: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 4px 6px -2px hsl(0 0% 0% / 0.1);
-  --shadow-xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 8px 10px -2px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.25);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 11%);
+  --ring: oklch(0.6 0.14 277);
+  --chart-1: oklch(0.64 0.14 277);
+  --chart-2: oklch(0.78 0.08 277);
+  --chart-3: oklch(0.72 0.1 185);
+  --chart-4: oklch(0.8 0.12 75);
+  --chart-5: oklch(0.55 0.01 286);
+  --sidebar: var(--background);
+  --sidebar-foreground: oklch(0.72 0.008 286);
+  --sidebar-primary: oklch(0.6 0.14 277);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(1 0 0 / 6%);
+  --sidebar-accent-foreground: oklch(0.94 0.003 286);
+  --sidebar-border: oklch(1 0 0 / 7%);
+  --sidebar-ring: oklch(0.6 0.14 277);
+  /* Shadows don't read on black: a faint ring and a deep, soft drop. */
+  --shadow-2xs: 0 0 0 1px oklch(1 0 0 / 4%);
+  --shadow-xs: 0 0 0 1px oklch(1 0 0 / 4%);
+  --shadow-sm: 0 0 0 1px oklch(1 0 0 / 5%), 0 2px 6px oklch(0 0 0 / 30%);
+  --shadow: 0 0 0 1px oklch(1 0 0 / 6%), 0 8px 24px oklch(0 0 0 / 45%);
+  --shadow-md: 0 0 0 1px oklch(1 0 0 / 6%), 0 8px 24px oklch(0 0 0 / 45%);
+  --shadow-lg: 0 0 0 1px oklch(1 0 0 / 6%), 0 12px 32px oklch(0 0 0 / 50%);
+  --shadow-xl: 0 0 0 1px oklch(1 0 0 / 6%), 0 16px 40px oklch(0 0 0 / 55%);
+  --shadow-2xl: 0 0 0 1px oklch(1 0 0 / 6%), 0 24px 56px oklch(0 0 0 / 60%);
 }
 
 @theme inline {
@@ -146,7 +155,8 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-heading: var(--font-sans);
-  --font-sans: "Noto Sans Arabic Variable", sans-serif;
+  /* Geist for Latin script and figures; Arabic and Persian letters fall through to Noto Sans Arabic. */
+  --font-sans: "Geist Variable", "Noto Sans Arabic Variable", sans-serif;
   /* Replaces Tailwind's default `ease-out`: a stronger curve, so short UI motion settles quickly. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -157,7 +167,15 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /* Tight, balanced headings read as set type rather than a document. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
   input[type="number"]::-webkit-inner-spin-button,

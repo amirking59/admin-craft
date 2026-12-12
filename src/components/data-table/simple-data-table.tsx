@@ -27,7 +27,7 @@ export function SimpleDataTable<TData extends RowData>({
   actions = [],
   data = [],
   hasPagination = false,
-  rowHeight = 61,
+  rowHeight = 44,
   isLoading = false,
 }: DataTableProps<TData>) {
   const table = useTable({
@@ -56,7 +56,11 @@ export function SimpleDataTable<TData extends RowData>({
 
         <TableView rowHeight={rowHeight} isLoading={isLoading} />
 
-        {hasPagination && <Pagination />}
+        {hasPagination && (
+          <div className="mt-3">
+            <Pagination />
+          </div>
+        )}
       </div>
     </TableProvider>
   );

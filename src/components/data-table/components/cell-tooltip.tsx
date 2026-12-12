@@ -14,7 +14,7 @@ export function CellTooltip<TData extends RowData, TValue>({ children, cell }: C
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<div className="w-fit" />}>{children}</TooltipTrigger>
+      <TooltipTrigger render={<div className="w-fit max-w-full" />}>{children}</TooltipTrigger>
       <TooltipContent>{typeof tooltipMeta === "string" ? tooltipMeta : tooltipMeta(cell.getContext())}</TooltipContent>
     </Tooltip>
   );

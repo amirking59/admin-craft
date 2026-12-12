@@ -14,6 +14,7 @@
     "postinstall": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy localStorage baseLocale"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/noto-sans-arabic": "^5.3.1",
     "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "5.108.7",

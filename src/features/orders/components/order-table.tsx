@@ -1,14 +1,13 @@
 import { m } from "@/paraglide/messages.js";
 import { useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Edit, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
-import { DataTable, DataTableFeatures, FilterDef, MoneyCell, TableStat } from "@/components/data-table";
-import { ConfirmDialogButton } from "@/components/confirm-dialog-button";
+import { DataTable, DataTableFeatures, FilterDef, MoneyCell, RowActions, TableStat } from "@/components/data-table";
 import { DialogButton } from "@/components/dialog-button";
 import { formatNumber } from "@/lib/utils";
 import { Order } from "@/features/orders/types";
-import { getOrders, useCustomerOptions, useDeleteOrder } from "@/features/orders/services";
+import { getOrders, useCustomerOptions, useDeleteOrders } from "@/features/orders/services";
 import { OrderForm } from "@/features/orders/components/order-form";
 
 // DummyJSON filters carts by customer only.
@@ -23,10 +22,19 @@ const stats: TableStat[] = [
   { key: "discount", label: m.orders_discount_usd },
 ];
 
-const discountOf = (order: Order) => order.total - order.discountedTotal;
+// To the cent: the subtraction leaves float dust (14.230000000000004), which an export would carry.
+const discountOf = (order: Order) => Math.round((order.total - order.discountedTotal) * 100) / 100;
+const orderKey = (order: Order) => String(order.orderId);
+// "Emily Johnson" → "EJ".
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("");
 
 export const OrderTable = () => {
-  const { mutateAsync: deleteOrder } = useDeleteOrder();
+  const { mutateAsync: deleteOrders } = useDeleteOrders();
 
   // Must be stable: cells render as components (see DataTable), and the delete dialog's state lives in one.
   const columns = useMemo<ColumnDef<DataTableFeatures, Order>[]>(
@@ -35,22 +43,30 @@ export const OrderTable = () => {
         accessorKey: "orderId",
         header: "#",
         enableSorting: true,
-        size: 60,
-        meta: { label: m.orders_order_id() },
+        // The order's number, muted, as an issue key is in a tracker: there to find it by, not to read.
+        cell: ({ row }) => <span className="text-muted-foreground">{row.original.orderId}</span>,
+        size: 56,
+        meta: { label: m.orders_order_id(), showFrom: "sm" },
       },
       {
         id: "customer",
+        accessorFn: (order) => order.customerName,
         header: m.orders_customer(),
+        // One line: initials and name, with the email on hover.
         cell: ({ row }) => (
-          <div>
-            <div className="font-medium">{row.original.customerName}</div>
-            <div className="text-xs text-muted-foreground">{row.original.customerEmail}</div>
+          <div className="flex min-w-0 items-center gap-2">
+            <Avatar size="sm">
+              <AvatarFallback>{initials(row.original.customerName)}</AvatarFallback>
+            </Avatar>
+            <span className="truncate font-medium">{row.original.customerName}</span>
           </div>
         ),
+        meta: { tooltip: (context) => context.row.original.customerEmail, grow: true },
         size: 220,
       },
       {
         id: "items",
+        accessorFn: (order) => order.items.length,
         header: m.orders_items(),
         enableSorting: true,
         // A few of its products' pictures, and how many products.
@@ -58,7 +74,7 @@ export const OrderTable = () => {
           <div className="flex items-center gap-2">
             <AvatarGroup>
               {row.original.items.slice(0, 3).map((item) => (
-                <Avatar key={item.productId}>
+                <Avatar key={item.productId} size="sm">
                   <AvatarImage src={item.thumbnail} alt="" loading="lazy" />
                   <AvatarFallback>{item.title.charAt(0)}</AvatarFallback>
                 </Avatar>
@@ -69,6 +85,7 @@ export const OrderTable = () => {
         ),
         meta: {
           tooltip: (context) => context.row.original.items.map((item) => `${item.quantity} × ${item.title}`).join(", "),
+          showFrom: "md",
         },
         size: 220,
       },
@@ -78,51 +95,44 @@ export const OrderTable = () => {
         enableSorting: true,
         cell: ({ row }) => formatNumber(row.original.totalQuantity),
         size: 80,
-        meta: { align: "end" },
+        meta: { align: "end", showFrom: "sm" },
       },
       {
         accessorKey: "discountedTotal",
-        header: m.orders_total(),
+        header: m.orders_total_usd(),
         enableSorting: true,
         // What's paid.
-        cell: ({ row }) => <MoneyCell value={row.original.discountedTotal} currency="USD" />,
+        cell: ({ row }) => <MoneyCell value={row.original.discountedTotal} />,
         size: 130,
         meta: { align: "end" },
       },
       {
         id: "discount",
         accessorFn: discountOf,
-        header: m.orders_discount(),
-        cell: ({ row }) => <MoneyCell value={discountOf(row.original) || null} currency="USD" />,
+        header: m.orders_discount_usd(),
+        // Muted: it's how the total came about, not a figure of its own.
+        cell: ({ row }) => (
+          <span className="text-muted-foreground">
+            <MoneyCell value={discountOf(row.original) || null} />
+          </span>
+        ),
         size: 120,
-        meta: { align: "end" },
+        meta: { align: "end", showFrom: "lg" },
       },
       {
         id: "actions",
         enableHiding: false,
-        size: 92,
+        size: 72,
         cell: ({ row }) => (
-          <div className="flex items-center justify-end gap-1">
-            <DialogButton
-              size="icon"
-              variant="ghost"
-              icon={Edit}
-              tooltip={m.update_item({ item: m.orders_order() })}
-              content={(close) => <OrderForm prevData={row.original} onClose={close} />}
-            />
-            <ConfirmDialogButton
-              size="icon"
-              variant="ghost"
-              icon={Trash2}
-              className="text-destructive hover:text-destructive"
-              tooltip={m.delete_item({ item: m.orders_order() })}
-              onOk={() => deleteOrder(row.original.orderId)}
-            />
-          </div>
+          <RowActions
+            item={m.orders_order()}
+            edit={(close) => <OrderForm prevData={row.original} onClose={close} />}
+            onDelete={() => deleteOrders([row.original.orderId])}
+          />
         ),
       },
     ],
-    [deleteOrder],
+    [deleteOrders],
   );
 
   return (
@@ -143,7 +153,8 @@ export const OrderTable = () => {
         />,
       ]}
       initialSort={{ desc: false, id: "orderId" }}
-      rowHeight={61}
+      getRowId={orderKey}
+      onDeleteRows={(orders) => deleteOrders(orders.map((order) => order.orderId))}
     />
   );
 };

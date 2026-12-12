@@ -1,19 +1,19 @@
 import { m } from "@/paraglide/messages.js";
-import { DataTable, DataTableFeatures, DateCell, FilterDef, MoneyCell } from "@/components/data-table";
+import { DataTable, DataTableFeatures, DateCell, FilterDef, MoneyCell, RowActions } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { TypeBadge } from "@/components/type-badge";
-import { getProducts, useCategoryOptions, useDeleteProduct } from "@/features/products/services";
+import { getProducts, useCategoryOptions, useDeleteProducts } from "@/features/products/services";
 import { ColumnDef } from "@tanstack/react-table";
-import { Edit, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { convertCase, formatNumber } from "@/lib/utils";
 import { CATEGORY_ICONS, Product } from "@/features/products/types";
 import { DialogButton } from "@/components/dialog-button";
 import { ProductForm } from "@/features/products/components/product-form";
-import { ConfirmDialogButton } from "@/components/confirm-dialog-button";
 import { useMemo } from "react";
 
 // A category's name from its slug ("home-decoration" → "Home Decoration"), as DummyJSON names them.
 const categoryName = (slug: string) => convertCase(slug, "title");
+const productKey = (product: Product) => String(product.productId);
 
 // DummyJSON searches or lists one category, not both, so picking one clears the other.
 const filters: FilterDef[] = [
@@ -39,7 +39,7 @@ const filters: FilterDef[] = [
 ];
 
 export const ProductTable = () => {
-  const { mutateAsync: deleteProduct } = useDeleteProduct();
+  const { mutateAsync: deleteProducts } = useDeleteProducts();
 
   // Must be stable: flexRender renders `cell` as a component, so a new function each render remounts
   // every cell and resets its state (e.g. the open delete confirm dialog when the mutation status changes).
@@ -49,27 +49,30 @@ export const ProductTable = () => {
         accessorKey: "productId",
         header: "#",
         enableSorting: true,
-        size: 60,
-        meta: { label: m.products_product_id() },
+        // Muted, as an issue key is in a tracker: there to find it by, not to read.
+        cell: ({ row }) => <span className="text-muted-foreground">{row.original.productId}</span>,
+        size: 56,
+        meta: { label: m.products_product_id(), showFrom: "md" },
       },
       {
         accessorKey: "name",
         header: m.products_name(),
         enableSorting: true,
         cell: ({ row }) => (
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <img
               src={row.original.thumbnail}
               alt=""
               loading="lazy"
-              className="size-9 rounded-md bg-muted object-cover"
+              className="size-7 shrink-0 rounded-md bg-muted object-cover"
             />
-            <span className="truncate">{row.original.name}</span>
+            <span className="truncate font-medium">{row.original.name}</span>
           </div>
         ),
         size: 240,
         meta: {
           tooltip: (context) => context.row.original.description,
+          grow: true,
         },
       },
       {
@@ -77,18 +80,20 @@ export const ProductTable = () => {
         header: m.products_category(),
         cell: ({ row }) => <TypeBadge type={row.original.category} icons={CATEGORY_ICONS} />,
         size: 160,
+        meta: { showFrom: "md" },
       },
       {
         accessorKey: "availability",
         header: m.products_status(),
         cell: ({ row }) => <StatusBadge status={row.original.availability} />,
         size: 120,
+        meta: { showFrom: "sm" },
       },
       {
         accessorKey: "price",
-        header: m.products_price_column(),
+        header: m.products_price_usd(),
         enableSorting: true,
-        cell: ({ row }) => <MoneyCell value={row.original.price} currency="USD" />,
+        cell: ({ row }) => <MoneyCell value={row.original.price} />,
         size: 100,
         meta: { align: "end" },
       },
@@ -98,40 +103,29 @@ export const ProductTable = () => {
         enableSorting: true,
         cell: ({ row }) => formatNumber(row.original.stock),
         size: 70,
-        meta: { align: "end" },
+        meta: { align: "end", showFrom: "md" },
       },
       {
         accessorKey: "createdAt",
         header: m.products_created(),
         cell: ({ row }) => <DateCell value={row.original.createdAt} time={false} />,
         size: 90,
+        meta: { showFrom: "lg" },
       },
       {
         id: "actions",
         enableHiding: false,
-        size: 92,
+        size: 72,
         cell: ({ row }) => (
-          <div className="flex items-center justify-end gap-1">
-            <DialogButton
-              size="icon"
-              variant="ghost"
-              icon={Edit}
-              tooltip={m.update_item({ item: m.products_product() })}
-              content={(close) => <ProductForm prevData={row.original} onClose={close} />}
-            />
-            <ConfirmDialogButton
-              size="icon"
-              variant="ghost"
-              icon={Trash2}
-              className="text-destructive hover:text-destructive"
-              tooltip={m.delete_item({ item: m.products_product() })}
-              onOk={() => deleteProduct(row.original.productId)}
-            />
-          </div>
+          <RowActions
+            item={m.products_product()}
+            edit={(close) => <ProductForm prevData={row.original} onClose={close} />}
+            onDelete={() => deleteProducts([row.original.productId])}
+          />
         ),
       },
     ],
-    [deleteProduct],
+    [deleteProducts],
   );
 
   return (
@@ -151,7 +145,8 @@ export const ProductTable = () => {
         />,
       ]}
       initialSort={{ desc: false, id: "productId" }}
-      rowHeight={61}
+      getRowId={productKey}
+      onDeleteRows={(products) => deleteProducts(products.map((product) => product.productId))}
     />
   );
 };

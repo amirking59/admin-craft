@@ -14,12 +14,13 @@ export const Route = createFileRoute("/_main")({
 
 function Layout() {
   return (
-    <SidebarProvider>
+    // Always open on a desktop (no collapsing); on a phone it's a sheet the header's button opens.
+    <SidebarProvider open>
       <AppSidebar />
       <SidebarInset>
         <AppHeader />
 
-        <div className="flex flex-1 flex-col p-4 pt-0">
+        <div className="flex flex-1 flex-col px-4 pb-4 md:px-6">
           <div className="container mx-auto py-6">
             <Outlet />
           </div>

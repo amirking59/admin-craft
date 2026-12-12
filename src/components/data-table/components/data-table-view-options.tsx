@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSavedViews } from "@/components/data-table/components/saved-views";
 import { useTableContext } from "@/components/data-table/table-context";
+import { columnLabel } from "@/components/data-table/utils";
 import { cn } from "@/lib/utils";
 
 // Module-level, so a re-render doesn't pull focus back to it.
@@ -161,10 +162,7 @@ export function DataTableViewOptions() {
                   checked={column.getIsVisible()}
                   onCheckedChange={(checked) => column.toggleVisibility(checked)}
                 >
-                  <span className="truncate">
-                    {column.columnDef.meta?.label ??
-                      (typeof column.columnDef.header === "string" ? column.columnDef.header : column.id)}
-                  </span>
+                  <span className="truncate">{columnLabel(column)}</span>
                 </DropdownMenuCheckboxItem>
               ))}
               <DropdownMenuItem

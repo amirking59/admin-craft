@@ -14,6 +14,13 @@ declare module "@tanstack/react-table" {
     initialHidden?: boolean;
     /** A column of numbers, money or percentages: its header, cells and loading skeleton line up on the end. */
     align?: "end";
+    /**
+     * Left out while the table is narrower than this (its own width, so an open sidebar counts): `sm` 28rem, `md` 42rem,
+     * `lg` 56rem. As Linear drops a row's lesser properties, so a phone keeps one line per row, not a sideways scroll.
+     */
+    showFrom?: "sm" | "md" | "lg";
+    /** The column that takes the room left over, and gives it up first: its text cuts short with "…" (a name, a title). */
+    grow?: boolean;
   }
 
   // v9 table state only holds registered feature slices, so the filter definitions ride on meta.

@@ -1,30 +1,36 @@
 import { m } from "@/paraglide/messages.js";
-import { Circle, LucideIcon, PackageCheck, PackageMinus, PackageX } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { convertCase } from "@/lib/utils";
 
-/**
- * Every status the panel shows, by its word, so a state reads the same on every table. The variant is what it means, as
- * a colour: done or live `success`, waiting on someone `warning`, broken `destructive`, over or switched off `secondary`.
- */
-const STATUSES: Record<
-  string,
-  { variant: "success" | "warning" | "destructive" | "secondary"; icon: LucideIcon; label: () => string }
-> = {
-  in_stock: { variant: "success", icon: PackageCheck, label: m.status_in_stock },
-  low_stock: { variant: "warning", icon: PackageMinus, label: m.status_low_stock },
-  out_of_stock: { variant: "destructive", icon: PackageX, label: m.status_out_of_stock },
+/** What a status means, as the colour of its dot. */
+const DOTS = {
+  success: "bg-emerald-500",
+  warning: "bg-amber-500",
+  destructive: "bg-destructive",
+  secondary: "bg-muted-foreground",
 };
 
-/** A status as a badge: coloured by what it means, with its icon so it reads without the colour too. */
+/**
+ * Every status the panel shows, by its word, so a state reads the same on every table. The tone is what it means: done
+ * or live `success`, waiting on someone `warning`, broken `destructive`, over or switched off `secondary`.
+ */
+const STATUSES: Record<string, { tone: keyof typeof DOTS; label: () => string }> = {
+  in_stock: { tone: "success", label: m.status_in_stock },
+  low_stock: { tone: "warning", label: m.status_low_stock },
+  out_of_stock: { tone: "destructive", label: m.status_out_of_stock },
+};
+
+/**
+ * A status as a quiet outlined badge with a coloured dot, as Linear marks state: the colour says it at a glance, and the
+ * word says it without the colour.
+ */
 export function StatusBadge({ status }: { status: string }) {
-  // ponytail: an unknown status still renders, plain and untranslated; add it to STATUSES to colour and name it.
+  // ponytail: an unknown status still renders, grey and untranslated; add it to STATUSES to colour and name it.
   const known = STATUSES[status];
-  const Icon = known?.icon ?? Circle;
 
   return (
-    <Badge variant={known?.variant ?? "secondary"}>
-      <Icon />
+    <Badge variant="outline" className="gap-1.5 text-muted-foreground">
+      <span aria-hidden className={`size-1.5 rounded-full ${DOTS[known?.tone ?? "secondary"]}`} />
       {known ? known.label() : convertCase(status, "title")}
     </Badge>
   );

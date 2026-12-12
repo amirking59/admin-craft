@@ -1,8 +1,12 @@
-import { ColumnDef, ColumnFiltersState, RowData } from "@tanstack/react-table";
+import { Column, ColumnDef, ColumnFiltersState, RowData } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { DataTableFeatures, DataTableFilters, FilterOption } from "@/components/data-table/types";
+
+/** A column's name for lists of columns (and an export's header row): `meta.label`, else its header if that's text. */
+export const columnLabel = <TData extends RowData>(column: Column<DataTableFeatures, TData>) =>
+  column.columnDef.meta?.label ?? (typeof column.columnDef.header === "string" ? column.columnDef.header : column.id);
 
 /** Hides columns marked `meta.initialHidden` on first render. */
 export const getInitialColumnVisibility = <TData extends RowData>(columns: ColumnDef<DataTableFeatures, TData>[]) =>

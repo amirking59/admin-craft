@@ -115,10 +115,11 @@ export const useUpdateProduct = () => {
   });
 };
 
-export const useDeleteProduct = () => {
+/** Deletes one or several (DummyJSON deletes one at a time), with one toast for all. */
+export const useDeleteProducts = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: deleteProduct,
+    mutationFn: (ids: number[]) => Promise.all(ids.map(deleteProduct)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       toast.success(m.delete_success());

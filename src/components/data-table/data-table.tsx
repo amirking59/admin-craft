@@ -1,7 +1,14 @@
 import { m } from "@/paraglide/messages.js";
-import { ColumnDef, ColumnFiltersState, RowData, SortingState, useTable } from "@tanstack/react-table";
+import {
+  ColumnDef,
+  ColumnFiltersState,
+  RowData,
+  RowSelectionState,
+  SortingState,
+  useTable,
+} from "@tanstack/react-table";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 import { RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +22,7 @@ import {
   TableQueryFnResponse,
   TableStat,
 } from "@/components/data-table/types";
+import { BulkBar, selectColumn } from "@/components/data-table/components/bulk-bar";
 import { DataTableActions } from "@/components/data-table/components/data-table-actions";
 import { DataTableViewOptions } from "@/components/data-table/components/data-table-view-options";
 import {
@@ -46,7 +54,16 @@ interface DataTableProps<TData extends RowData> {
   /** Totals from the response's `additional`, shown over the table (see StatStrip). */
   stats?: TableStat[];
   rowHeight?: number;
+  /**
+   * A row's key, e.g. its id. Given, rows can be picked (a checkbox column), and a bar acts on what's picked: Export,
+   * and Delete with `onDeleteRows`. Must be stable, as `columns`.
+   */
+  getRowId?: (row: TData) => string;
+  /** Deletes the picked rows. Return the mutation's promise: a failure keeps the confirm dialog open. */
+  onDeleteRows?: (rows: TData[]) => Promise<unknown>;
 }
+
+const NOTHING_PICKED: RowSelectionState = {};
 
 // The URL's sort is a column id, with a leading "-" for descending.
 const toSortParam = (sort?: SortingState[0]) => (sort ? (sort.desc ? `-${sort.id}` : sort.id) : undefined);
@@ -66,7 +83,9 @@ export function DataTable<TData extends RowData>({
   actions = [],
   queryFn,
   stats,
-  rowHeight = 61,
+  rowHeight = 44,
+  getRowId,
+  onDeleteRows,
 }: DataTableProps<TData>) {
   // Kept per table in this browser: which columns show, and the page size while the URL has none.
   const [columnVisibility, setColumnVisibility] = useLocalStorage(`table:${queryKey}:columns`, () =>
@@ -90,6 +109,13 @@ export function DataTable<TData extends RowData>({
 
   const columnFilters = useMemo<ColumnFiltersState>(() => filtersObjectToArray(urlFilters), [urlFilters]);
 
+  // A pick belongs to the rows it was made on: another page, sort or filter starts with nothing picked.
+  const listKey = JSON.stringify([page, sortParam, columnFilters]);
+  const [picked, setPicked] = useState({ listKey, rows: NOTHING_PICKED });
+  const rowSelection = picked.listKey === listKey ? picked.rows : NOTHING_PICKED;
+
+  const allColumns = useMemo(() => (getRowId ? [selectColumn<TData>(), ...columns] : columns), [columns, getRowId]);
+
   const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: [queryKey, page, sortParam, columnFilters],
     queryFn: () =>
@@ -111,7 +137,9 @@ export function DataTable<TData extends RowData>({
   const table = useTable({
     features: dataTableFeatures,
     data: data?.items || [],
-    columns,
+    columns: allColumns,
+    getRowId: getRowId && ((row) => getRowId(row)),
+    enableRowSelection: !!getRowId,
     manualPagination: true,
     manualSorting: true,
     manualFiltering: true,
@@ -122,6 +150,7 @@ export function DataTable<TData extends RowData>({
       sorting,
       columnFilters,
       columnVisibility,
+      rowSelection,
     },
     meta: { filters, id: queryKey },
     onPaginationChange: (updater) => {
@@ -130,6 +159,12 @@ export function DataTable<TData extends RowData>({
       setPage({ index: next.pageIndex + 1, size: next.pageSize });
     },
     onColumnVisibilityChange: setColumnVisibility,
+    // From the latest pick, not this render's: two quick clicks would otherwise keep only the second.
+    onRowSelectionChange: (updater) =>
+      setPicked((prev) => {
+        const rows = prev.listKey === listKey ? prev.rows : NOTHING_PICKED;
+        return { listKey, rows: typeof updater === "function" ? updater(rows) : updater };
+      }),
     onSortingChange: (updater) => {
       const next = typeof updater === "function" ? updater(sorting) : updater;
       setSort(toSortParam(next[0]));
@@ -142,6 +177,8 @@ export function DataTable<TData extends RowData>({
       enableSorting: false,
     },
   });
+
+  const picking = table.getSelectedRowModel().rows.length > 0;
 
   return (
     <TableProvider table={table}>
@@ -208,7 +245,22 @@ export function DataTable<TData extends RowData>({
             />
           </div>
 
-          <Pagination />
+          {/*
+            Pinned to the screen's bottom while the rows run past it. While rows are picked it holds what to do with them,
+            in place of the pages (another page would drop the pick anyway): one fixed height, so nothing moves.
+          */}
+          <div className="sticky bottom-0 flex h-14 items-center border-t bg-background">
+            <div
+              inert={picking}
+              className={cn(
+                "flex w-full transition-[opacity,visibility] duration-150",
+                picking && "invisible opacity-0",
+              )}
+            >
+              <Pagination />
+            </div>
+            {getRowId && <BulkBar name={queryKey} onDelete={onDeleteRows} />}
+          </div>
         </div>
       </FilterBarProvider>
     </TableProvider>

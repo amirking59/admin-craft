@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate, formatNumber, humanizeDuration } from "@/lib/utils";
 
@@ -5,7 +6,7 @@ import { formatDate, formatNumber, humanizeDuration } from "@/lib/utils";
  * How a table writes the values most columns hold, so every list reads them the same way:
  * - nothing: `<Dash />`
  * - a moment: `<DateCell>`
- * - an amount of money: `<MoneyCell>`
+ * - an amount of money: `<MoneyCell>`, with the currency in the column's header ("Total (USD)") when it's one for all
  * - a count or any other number: `formatNumber(n)`; the table lines its digits up on its own, and a column of them
  *   takes `meta: { align: "end" }`
  * - a state or a kind: `<StatusBadge>` / `<TypeBadge>`, from `@/components`
@@ -20,36 +21,45 @@ interface DateCellProps {
   time?: boolean;
 }
 
-/** A moment: the date and time, with how long ago (or until) on hover. "—" when there's none. */
+/** "3 days ago" within a week; before that the day: "28 Nov", or "23 May 2024" in another year. */
+const shortDate = (value: string) => {
+  const date = dayjs(value);
+  if (Math.abs(dayjs().diff(date, "day")) < 7) return humanizeDuration(value);
+  return date.format(date.isSame(dayjs(), "year") ? "D MMM" : "D MMM YYYY");
+};
+
+/** A moment, short and muted (see `shortDate`), with the full date and time on hover. "—" when there's none. */
 export function DateCell({ value, time = true }: DateCellProps) {
   if (!value) return <Dash />;
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<span className="whitespace-nowrap" />}>{formatDate(value, time)}</TooltipTrigger>
-      <TooltipContent>{humanizeDuration(value)}</TooltipContent>
+      <TooltipTrigger render={<span className="whitespace-nowrap text-muted-foreground" />}>
+        {shortDate(value)}
+      </TooltipTrigger>
+      <TooltipContent>{formatDate(value, time)}</TooltipContent>
     </Tooltip>
   );
 }
 
 interface MoneyCellProps {
   value?: number | null;
-  /** Its code, after the amount: "USD", "EUR". */
-  currency: string;
+  /** Its code, muted after the amount: "USD". Leave it out when the column's header names the one currency. */
+  currency?: string;
   decimals?: number;
 }
 
 /**
- * An amount, then its currency's code, muted: "1,250.50 USD". Whole amounts drop the cents ("1,000 USD"); the rest keep
- * all `decimals`, so "129.50" lines up under "4.99". "—" when there's none.
+ * An amount: "1,250.50", then its currency's code if given. Whole amounts drop the cents ("1,000"); the rest keep all
+ * `decimals`, so "129.50" lines up under "4.99". "—" when there's none.
  */
 export function MoneyCell({ value, currency, decimals = 2 }: MoneyCellProps) {
   if (value == null) return <Dash />;
 
   return (
     <span className="whitespace-nowrap">
-      {formatNumber(value, decimals, false, !Number.isInteger(value))}{" "}
-      <span className="text-xs text-muted-foreground">{currency}</span>
+      {formatNumber(value, decimals, false, !Number.isInteger(value))}
+      {currency && <span className="ms-1 text-xs text-muted-foreground">{currency}</span>}
     </span>
   );
 }

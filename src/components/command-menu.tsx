@@ -8,6 +8,7 @@ import { navItems } from "@/components/app-sidebar/nav-main";
 import { localeLabels } from "@/components/app-sidebar/nav-user/locale-select";
 import { logout } from "@/features/auth/services";
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Command,
   CommandDialog,
@@ -21,12 +22,6 @@ import {
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 const shortcut = isMac ? "⌘K" : "Ctrl K";
 
-// The sidebar's pages, its groups' pages flattened in.
-const pages = navItems.flatMap((item) => [
-  ...(item.route ? [{ label: item.label, icon: item.icon, route: item.route }] : []),
-  ...(item.subItems ?? []).map((sub) => ({ label: sub.label, icon: sub.icon ?? item.icon, route: sub.route })),
-]);
-
 /**
  * The search box in the header, and the command palette it opens (also with Ctrl+K, or ⌘K on a Mac): go to a page,
  * search the products for what's typed, switch the theme or language, log out.
@@ -35,6 +30,7 @@ export function CommandMenu() {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const { resolvedTheme, setTheme } = useTheme();
   const query = search.trim();
 
@@ -58,17 +54,23 @@ export function CommandMenu() {
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
-        aria-label={m.search()}
-        className="text-muted-foreground md:w-56 md:justify-start"
-        onClick={() => setOpen(true)}
-      >
-        <Search />
-        <span className="hidden flex-1 text-start md:inline">{m.search()}…</span>
-        <kbd className="hidden rounded border bg-muted px-1.5 font-sans text-xs md:inline">{shortcut}</kbd>
-      </Button>
+      {/* A field to type in on a desktop; on a phone, an icon like the menu button beside it. */}
+      {isMobile ? (
+        <Button variant="ghost" size="icon-sm" aria-label={m.search()} onClick={() => setOpen(true)}>
+          <Search />
+        </Button>
+      ) : (
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-56 justify-start text-muted-foreground"
+          onClick={() => setOpen(true)}
+        >
+          <Search />
+          <span className="flex-1 text-start">{m.search()}…</span>
+          <kbd className="rounded border bg-muted px-1.5 font-sans text-xs">{shortcut}</kbd>
+        </Button>
+      )}
 
       <CommandDialog open={open} onOpenChange={setOpen} title={m.command_title()} description={m.command_placeholder()}>
         <Command query={search} onQueryChange={setSearch}>
@@ -81,7 +83,7 @@ export function CommandMenu() {
                 <House />
                 {m.home()}
               </CommandItem>
-              {pages.map((page) => (
+              {navItems.map((page) => (
                 <CommandItem key={page.route} onSelect={() => run(() => navigate({ to: page.route }))}>
                   <page.icon />
                   {page.label()}

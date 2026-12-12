@@ -11,24 +11,31 @@ interface StatStripProps {
 }
 
 /**
- * The table's totals, a tile each, label over number. The stats are declared, so each holds its place from the first
- * paint (a pulse until the response, "—" if it never says). A tile is at least 10rem and grows to its number, never cut
- * short; a row that runs out of room wraps.
+ * The table's totals, in one panel split by hairlines (Vercel's metrics), label over number. The stats are declared, so
+ * each holds its place from the first paint (a pulse until the response, "—" if it never says). One row across the
+ * table's width; two by two while it's narrower than 42rem, the odd last one spanning both.
  */
 export function StatStrip({ stats, values, loading }: StatStripProps) {
   return (
-    <dl className="mb-3 flex flex-wrap gap-2">
-      {stats.map(({ key, label }) => {
-        const value = values?.[key];
-        return (
-          <div key={key} className="min-w-40 rounded-lg bg-card px-3 py-2 whitespace-nowrap ring-1 ring-foreground/10">
-            <dt className="text-xs font-medium text-muted-foreground">{label()}</dt>
-            <dd className="text-base leading-6 font-semibold tabular-nums">
-              {loading ? <Skeleton className="my-1 h-4 w-16" /> : value == null ? <Dash /> : formatNumber(value, 2)}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+    <div className="@container mb-6">
+      {/* The panel's own colour shows through the 1px gaps as the hairlines. */}
+      <dl
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border @2xl:grid-cols-[repeat(var(--stats),minmax(0,1fr))] @max-2xl:[&>:last-child:nth-child(odd)]:col-span-2"
+        style={{ "--stats": stats.length } as React.CSSProperties}
+      >
+        {stats.map(({ key, label }) => {
+          const value = values?.[key];
+          return (
+            <div key={key} className="min-w-0 bg-card px-4 py-3 whitespace-nowrap">
+              <dt className="text-xs text-muted-foreground">{label()}</dt>
+              {/* The figure leads: larger, tight, tabular; its label stays small and muted. */}
+              <dd className="mt-1 text-lg leading-7 font-medium tracking-tight tabular-nums @2xl:text-xl">
+                {loading ? <Skeleton className="my-1.5 h-4 w-20" /> : value == null ? <Dash /> : formatNumber(value, 2)}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </div>
   );
 }

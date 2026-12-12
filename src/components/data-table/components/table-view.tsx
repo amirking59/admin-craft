@@ -2,9 +2,10 @@ import { m } from "@/paraglide/messages.js";
 import { CellTooltip } from "@/components/data-table/components/cell-tooltip";
 import { DataTableSortHeader, getAriaSort } from "@/components/data-table/components/sort-header";
 import { useTableContext } from "@/components/data-table/table-context";
+import { DataTableFeatures } from "@/components/data-table/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { flexRender } from "@tanstack/react-table";
+import { ColumnMeta, flexRender, RowData } from "@tanstack/react-table";
 import { cn } from "@/lib/utils";
 
 interface TableViewProps {
@@ -14,22 +15,46 @@ interface TableViewProps {
   empty?: React.ReactNode;
 }
 
+// Container queries, on the table's own width (see `meta.showFrom`). Written out whole, so Tailwind finds them.
+const HIDDEN_BELOW = { sm: "@max-md:hidden", md: "@max-2xl:hidden", lg: "@max-4xl:hidden" } as const;
+
+/**
+ * A column's classes, on its header and every cell alike: left out below its `showFrom`; lined up on the end; and the
+ * `grow` column takes what room is left (`w-full`) and none it would need for its text (`max-w-0`), so it cuts short.
+ */
+const columnClass = (meta?: ColumnMeta<DataTableFeatures, RowData>) =>
+  cn(
+    meta?.showFrom && HIDDEN_BELOW[meta.showFrom],
+    meta?.align === "end" && "text-end",
+    meta?.grow && "w-full max-w-0",
+  );
+
+/**
+ * The rows, straight on the page: no box around them, hairlines between them, and a quiet header of small muted names.
+ * The same on a phone, one line per row: columns marked `showFrom` drop out as the table narrows, and the `grow` one
+ * shrinks. Columns hold their `size` from 42rem up; below that each takes what its content needs.
+ * Rows are `rowHeight` tall, loaded or loading: no padding above and below a cell to push them taller.
+ * Each row is a `group/row`, so a cell can show its controls on hover only (see RowActions).
+ */
 export function TableView({ isLoading, rowHeight, empty = m.table_no_results() }: TableViewProps) {
   const { table } = useTableContext();
   return (
-    <div className="overflow-hidden rounded-md border">
+    <div className="@container">
       {/* Tabular figures throughout, so numbers in a column line up digit under digit wherever they sit. */}
       <Table className="tabular-nums">
-        {/* A faint band and muted names, so the header reads as labels for the rows rather than one more of them. */}
-        <TableHeader className="bg-muted/40">
+        <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => (
                 <TableHead
                   key={header.id}
                   aria-sort={getAriaSort(header.column)}
-                  className={cn("text-muted-foreground", header.column.columnDef.meta?.align === "end" && "text-end")}
-                  style={{ minWidth: header.getSize(), width: header.getSize() }}
+                  className={cn(
+                    "h-9 text-xs font-normal text-muted-foreground @2xl:min-w-(--size)",
+                    !header.column.columnDef.meta?.grow && "@2xl:w-(--size)",
+                    columnClass(header.column.columnDef.meta),
+                  )}
+                  style={{ "--size": `${header.getSize()}px` } as React.CSSProperties}
                 >
                   {header.isPlaceholder ? null : (
                     <DataTableSortHeader column={header.column}>
@@ -46,7 +71,7 @@ export function TableView({ isLoading, rowHeight, empty = m.table_no_results() }
             Array.from({ length: table.state.pagination.pageSize }).map((_, index) => (
               <TableRow key={index} style={{ height: rowHeight }}>
                 {table.getVisibleLeafColumns().map((column) => (
-                  <TableCell key={column.id}>
+                  <TableCell key={column.id} className={cn("py-0", columnClass(column.columnDef.meta))}>
                     {/* A block, so the column's `text-end` can't move it: an end column pushes it over. */}
                     <Skeleton className={cn("h-4 w-1/2", column.columnDef.meta?.align === "end" && "ms-auto")} />
                   </TableCell>
@@ -55,9 +80,14 @@ export function TableView({ isLoading, rowHeight, empty = m.table_no_results() }
             ))
           ) : table.getRowModel().rows.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} style={{ height: rowHeight }}>
+              <TableRow
+                key={row.id}
+                data-state={row.getIsSelected() ? "selected" : undefined}
+                className="group/row border-border/60"
+                style={{ height: rowHeight }}
+              >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className={cn(cell.column.columnDef.meta?.align === "end" && "text-end")}>
+                  <TableCell key={cell.id} className={cn("py-0", columnClass(cell.column.columnDef.meta))}>
                     <CellTooltip cell={cell}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</CellTooltip>
                   </TableCell>
                 ))}
