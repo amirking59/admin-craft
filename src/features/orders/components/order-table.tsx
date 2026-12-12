@@ -2,6 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Edit, Plus, Trash2 } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
 import { DataTable, DataTableFeatures, FilterDef, MoneyCell, TableStat } from "@/components/data-table";
 import { ConfirmDialogButton } from "@/components/confirm-dialog-button";
 import { DialogButton } from "@/components/dialog-button";
@@ -55,17 +56,14 @@ export const OrderTable = () => {
         // A few of its products' pictures, and how many products.
         cell: ({ row }) => (
           <div className="flex items-center gap-2">
-            <div className="flex -space-x-2 rtl:space-x-reverse">
+            <AvatarGroup>
               {row.original.items.slice(0, 3).map((item) => (
-                <img
-                  key={item.productId}
-                  src={item.thumbnail}
-                  alt=""
-                  loading="lazy"
-                  className="size-8 rounded-full bg-muted object-cover ring-2 ring-background"
-                />
+                <Avatar key={item.productId}>
+                  <AvatarImage src={item.thumbnail} alt="" loading="lazy" />
+                  <AvatarFallback>{item.title.charAt(0)}</AvatarFallback>
+                </Avatar>
               ))}
-            </div>
+            </AvatarGroup>
             <span className="text-muted-foreground">{m.orders_x_products({ x: row.original.items.length })}</span>
           </div>
         ),

@@ -138,7 +138,7 @@ export const OrderForm = ({ prevData, onClose }: OrderFormProps) => {
 
   return (
     <form.AppForm>
-      <form.Form className="space-y-4">
+      <form.Form className="flex flex-col gap-4">
         <DialogHeader>
           <DialogTitle>
             {prevData ? m.update_item({ item: m.orders_order() }) : m.add_item({ item: m.orders_order() })}

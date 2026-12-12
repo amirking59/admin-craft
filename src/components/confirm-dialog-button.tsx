@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, ButtonProps } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, LucideIcon } from "lucide-react";
@@ -111,8 +111,8 @@ export const ConfirmDialogButton = ({
           <AlertDialogDescription>{descriptionDialog || m.this_action_cannot_be_undone()}</AlertDialogDescription>
         </AlertDialogHeader>
         {confirmText && (
-          <div className="space-y-2">
-            <Label htmlFor="confirm-dialog-typing-gate" className="text-sm">
+          <Field>
+            <FieldLabel htmlFor="confirm-dialog-typing-gate">
               {confirmTextLabel || (
                 <span>
                   {typeBefore}
@@ -120,7 +120,7 @@ export const ConfirmDialogButton = ({
                   {typeAfter}
                 </span>
               )}
-            </Label>
+            </FieldLabel>
             <Input
               id="confirm-dialog-typing-gate"
               autoComplete="off"
@@ -136,7 +136,7 @@ export const ConfirmDialogButton = ({
               }}
               className="font-mono"
             />
-          </div>
+          </Field>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{cancelTitle || m.cancel()}</AlertDialogCancel>

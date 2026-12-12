@@ -131,17 +131,17 @@ export function DataTableViewOptions() {
                     >
                       <Check className={cn(view !== savedViews.active && "invisible")} />
                       <span className="grow truncate">{view.name}</span>
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
                         aria-label={m.remove_x({ x: view.name })}
-                        className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
                         onClick={(event) => {
                           event.stopPropagation();
                           savedViews.setViews((list) => list.filter((other) => other.name !== view.name));
                         }}
                       >
-                        <X className="size-3.5" />
-                      </button>
+                        <X />
+                      </Button>
                     </DropdownMenuItem>
                   ))}
                   <DropdownMenuItem closeOnClick={false} onClick={() => setNaming(true)}>

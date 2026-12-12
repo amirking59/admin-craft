@@ -57,7 +57,7 @@ export const ProductForm = ({ prevData, onClose }: ProductFormProps) => {
 
   return (
     <form.AppForm>
-      <form.Form className="space-y-4">
+      <form.Form className="flex flex-col gap-4">
         <DialogHeader>
           <DialogTitle>
             {prevData ? m.update_item({ item: m.products_product() }) : m.add_item({ item: m.products_product() })}
