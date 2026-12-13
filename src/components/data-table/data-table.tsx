@@ -128,6 +128,11 @@ export function DataTable<TData extends RowData>({
     placeholderData: keepPreviousData,
   });
 
+  // The refresh icon turns while a load runs and, once it's done, finishes the turn it's on (stopping where it
+  // started) rather than snapping back from wherever it was.
+  const [turning, setTurning] = useState(false);
+  const spinning = isFetching || turning;
+
   // Landed past the last page (e.g. its last row was deleted, or a stale URL): go back to the first page.
   const isPastLastPage = !isPlaceholderData && data?.items.length === 0 && page.index > 1;
   useEffect(() => {
@@ -204,7 +209,13 @@ export function DataTable<TData extends RowData>({
                       />
                     }
                   >
-                    <RefreshCcw className={cn(isFetching && "animate-spin")} />
+                    <RefreshCcw
+                      className={cn(spinning && "animate-spin")}
+                      onAnimationStart={() => setTurning(true)}
+                      onAnimationIteration={() => {
+                        if (!isFetching) setTurning(false);
+                      }}
+                    />
                   </TooltipTrigger>
                   <TooltipContent>{m.table_refresh()}</TooltipContent>
                 </Tooltip>
