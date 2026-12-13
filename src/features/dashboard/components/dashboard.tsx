@@ -28,7 +28,7 @@ export function Dashboard() {
   });
 
   return (
-    <div className="@container">
+    <div className="@container pb-6">
       <h2 className="mb-4 text-xl font-semibold">{m.dashboard_overview()}</h2>
       <StatStrip stats={orderStats} values={orders.data?.additional} loading={orders.isPending} />
 
@@ -39,7 +39,7 @@ export function Dashboard() {
               <Avatar size="sm">
                 <AvatarFallback>{initials(order.customerName)}</AvatarFallback>
               </Avatar>
-              <span className="min-w-0 flex-1 truncate font-medium">{order.customerName}</span>
+              <span className="min-w-0 flex-1 truncate-auto font-medium">{order.customerName}</span>
               <span className="text-muted-foreground tabular-nums">#{order.orderId}</span>
               <span className="w-28 text-end tabular-nums">
                 <MoneyCell value={order.discountedTotal} currency="USD" />
@@ -57,7 +57,7 @@ export function Dashboard() {
                 loading="lazy"
                 className="size-7 shrink-0 rounded-md bg-muted object-cover"
               />
-              <span className="min-w-0 flex-1 truncate font-medium">{product.name}</span>
+              <span className="min-w-0 flex-1 truncate-auto font-medium">{product.name}</span>
               <span className="@max-sm:hidden">
                 <StatusBadge status={product.availability} />
               </span>

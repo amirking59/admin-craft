@@ -19,13 +19,19 @@ function Layout() {
       <AppSidebar />
       {/* On a desktop the page is a panel set into the sidebar's darker ground, as in Linear and Vercel: a hairline
           edge, and it scrolls inside itself, so its corners and header stay put. A phone scrolls the window. */}
-      <SidebarInset className="md:h-[calc(100svh-1rem)] md:overflow-y-auto md:border md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-none">
+      <SidebarInset className="md:h-[calc(100svh-1rem)] md:border md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-none">
         <AppHeader />
 
-        <div className="flex flex-1 flex-col px-4 pb-4 md:px-6">
-          <div className="container mx-auto py-6">
-            <Outlet />
-          </div>
+        {/*
+          The panel's whole width, and the height under the header: a table fills it (and only its rows scroll), a
+          longer page scrolls here, under the header. The scrollbar's lane is kept on both sides, shown or not, so
+          nothing moves when it comes or goes and the page stays centred: 10px of lane + 14px = the header's 24px.
+        */}
+        <div
+          id="content"
+          className="flex min-h-0 flex-1 flex-col px-4 pt-6 md:[scrollbar-gutter:stable_both-edges] md:overflow-y-auto md:px-3.5"
+        >
+          <Outlet />
         </div>
       </SidebarInset>
     </SidebarProvider>

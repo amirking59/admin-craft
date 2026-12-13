@@ -87,7 +87,7 @@ function ProductPicker({ onPick }: { onPick: (item: Omit<OrderItem, "quantity">)
           {({ value: id }: { value: number }) => (
             <ComboboxItem key={id} value={id}>
               <img src={byId.get(id)?.thumbnail} alt="" className="size-6 rounded bg-muted object-cover" />
-              <span className="flex-1 truncate">{byId.get(id)?.title}</span>
+              <span className="flex-1 truncate-auto">{byId.get(id)?.title}</span>
               <span className="text-muted-foreground">${formatNumber(byId.get(id)?.price ?? 0, 2)}</span>
             </ComboboxItem>
           )}
@@ -184,7 +184,7 @@ export const OrderForm = ({ prevData, onClose }: OrderFormProps) => {
                   <li key={item.productId} className="flex items-center gap-3 p-2">
                     <img src={item.thumbnail} alt="" className="size-9 rounded bg-muted object-cover" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm">{item.title}</div>
+                      <div className="truncate-auto text-sm">{item.title}</div>
                       <div className="text-xs text-muted-foreground">${formatNumber(item.price, 2)}</div>
                     </div>
                     <div className="w-20">

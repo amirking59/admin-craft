@@ -44,7 +44,7 @@ export const OrderTable = () => {
             <Avatar size="sm">
               <AvatarFallback>{initials(row.original.customerName)}</AvatarFallback>
             </Avatar>
-            <span className="truncate font-medium">{row.original.customerName}</span>
+            <span className="truncate-auto font-medium">{row.original.customerName}</span>
           </div>
         ),
         meta: { tooltip: (context) => context.row.original.customerEmail, grow: true },

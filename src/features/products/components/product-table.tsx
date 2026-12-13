@@ -66,7 +66,7 @@ export const ProductTable = () => {
               loading="lazy"
               className="size-7 shrink-0 rounded-md bg-muted object-cover"
             />
-            <span className="truncate font-medium">{row.original.name}</span>
+            <span className="truncate-auto font-medium">{row.original.name}</span>
           </div>
         ),
         size: 240,

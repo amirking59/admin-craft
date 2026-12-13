@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ColumnMeta, flexRender, RowData } from "@tanstack/react-table";
 import { cn } from "@/lib/utils";
+import { useLocation } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 
 interface TableViewProps {
   isLoading: boolean;
@@ -29,14 +31,34 @@ const columnClass = (meta?: ColumnMeta<DataTableFeatures, RowData>) =>
  * moves as they load or the page turns. A cell's content that doesn't fit is cut off, not let push its column wider.
  * Rows are `rowHeight` tall, loaded or loading: no padding above and below a cell to push them taller.
  * Each row is a `group/row`, so a cell can show its controls on hover only (see RowActions).
+ * It takes the height it's given and the rows scroll in it, under the column names, which stay (as in Linear); given
+ * none (a phone), it's as tall as its rows and the page scrolls.
  */
 export function TableView({ isLoading, rowHeight, empty = m.table_no_results() }: TableViewProps) {
   const { table } = useTableContext();
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Another page, sort or filter (each a change to the URL's search) starts the rows at the top; the first render
+  // leaves them where they are.
+  const query = useLocation({ select: (location) => location.searchStr });
+  const shownQuery = useRef(query);
+  useEffect(() => {
+    if (query === shownQuery.current) return;
+    shownQuery.current = query;
+    ref.current?.querySelector("[data-slot=table-container]")?.scrollTo({ top: 0 });
+  }, [query]);
+
   return (
-    <div className="@container">
+    // The table's box (Table's own `overflow-x-auto`, so it scrolls both ways) takes the height that's left. Its
+    // scrollbar's 10px lane is kept, shown or not, so the columns don't move when it comes or goes; and it's out in
+    // the page's margin, so the rows still end where the tools above and the pages below do.
+    <div
+      ref={ref}
+      className="@container flex min-h-0 flex-1 flex-col *:data-[slot=table-container]:flex-1 md:*:data-[slot=table-container]:-me-2.5 md:*:data-[slot=table-container]:w-auto md:*:data-[slot=table-container]:[scrollbar-gutter:stable]"
+    >
       {/* Tabular figures throughout, so numbers in a column line up digit under digit wherever they sit. */}
       <Table className="table-fixed tabular-nums">
-        <TableHeader>
+        <TableHeader className="sticky top-0 z-10 bg-background">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => (
@@ -44,7 +66,8 @@ export function TableView({ isLoading, rowHeight, empty = m.table_no_results() }
                   key={header.id}
                   aria-sort={getAriaSort(header.column)}
                   className={cn(
-                    "h-9 text-xs font-normal text-muted-foreground",
+                    // Its line under it as a shadow: a collapsed border stays behind when the header sticks.
+                    "h-9 text-xs font-normal text-muted-foreground shadow-[inset_0_-1px_0_var(--color-border)]",
                     !header.column.columnDef.meta?.grow && "w-(--size)",
                     columnClass(header.column.columnDef.meta),
                   )}

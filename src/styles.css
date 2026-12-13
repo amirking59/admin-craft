@@ -221,3 +221,49 @@
     transition-duration: 0s;
   }
 }
+
+/*
+ * `truncate` for text from the data (a name, an email): set in its own direction, not the page's, so it's always its
+ * end that's cut, an English name on a Persian page too; and lined up on the page's side, as the rest of the row is.
+ */
+@utility truncate-auto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  text-align: left;
+  &:where([dir="rtl"] *) {
+    text-align: right;
+  }
+}
+
+/*
+ * Scrollbars as Linear's: a thin rounded thumb, faint until it's hovered, on no track and with no arrows. Drawn with
+ * the ::-webkit-scrollbar parts (Chrome, Edge, Safari): a 10px lane, the thumb 6px wide inside it. Firefox, which has
+ * no such parts, gets its own thin bar in the same colours. (Setting `scrollbar-width` or `scrollbar-color` on an
+ * element makes Chrome ignore these parts there.)
+ */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--foreground) 14%, transparent) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--foreground) 26%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--foreground) 14%, transparent) transparent;
+    }
+  }
+}

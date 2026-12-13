@@ -323,7 +323,9 @@ export function FilterBar() {
                 <>
                   <span className="text-muted-foreground">{value ? `${label}:` : label}</span>
                   {value && (
-                    <span className="truncate font-medium">{formatFilterValue(filter, value, optionsOf(filter))}</span>
+                    <span className="truncate-auto font-medium">
+                      {formatFilterValue(filter, value, optionsOf(filter))}
+                    </span>
                   )}
                 </>
               ),
@@ -534,7 +536,7 @@ function OptionsEditor({
             return (
               <ComboboxItem key={v} value={v} indicator={multiple ? "checkbox" : "check"}>
                 {Icon && <Icon className="size-4 text-muted-foreground" />}
-                <span className="truncate">{labels.get(v)}</span>
+                <span className="truncate-auto">{labels.get(v)}</span>
               </ComboboxItem>
             );
           }}
@@ -888,7 +890,7 @@ function OptionItems({ filter, query, value, onStatusChange, onChange }: OptionI
           </span>
         )}
         {option.icon && <option.icon className="text-muted-foreground" />}
-        <span className="truncate">{option.label}</span>
+        <span className="truncate-auto">{option.label}</span>
         {!multiple && checked && <Check className="absolute end-2" />}
       </CommandItem>
     );

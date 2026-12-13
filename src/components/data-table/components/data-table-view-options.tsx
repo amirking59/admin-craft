@@ -77,7 +77,7 @@ export function DataTableViewOptions() {
           }
         >
           <SlidersHorizontal />
-          {viewName && <span className="truncate">{viewName}</span>}
+          {viewName && <span className="truncate-auto">{viewName}</span>}
         </TooltipTrigger>
         <TooltipContent>{m.table_view()}</TooltipContent>
       </Tooltip>
@@ -130,7 +130,7 @@ export function DataTableViewOptions() {
                       }}
                     >
                       <Check className={cn(view !== savedViews.active && "invisible")} />
-                      <span className="grow truncate">{view.name}</span>
+                      <span className="grow truncate-auto">{view.name}</span>
                       <Button
                         variant="ghost"
                         size="icon-xs"

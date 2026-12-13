@@ -42,10 +42,10 @@ function UserSummary({ user }: { user?: User }) {
         </AvatarFallback>
       </Avatar>
       <div className="grid flex-1 text-start text-sm leading-tight">
-        <span className="truncate font-medium">
+        <span className="truncate-auto font-medium">
           {user.firstName} {user.lastName}
         </span>
-        <span className="truncate text-xs">{user.email}</span>
+        <span className="truncate-auto text-xs">{user.email}</span>
       </div>
     </>
   );
@@ -71,7 +71,7 @@ function UserLine({ user }: { user?: User }) {
           {user.lastName[0]}
         </AvatarFallback>
       </Avatar>
-      <span className="truncate text-[13px] font-medium">
+      <span className="truncate-auto text-[13px] font-medium">
         {user.firstName} {user.lastName}
       </span>
     </>
