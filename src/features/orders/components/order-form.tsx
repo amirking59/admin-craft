@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/combobox";
 import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldFrame } from "@/components/form/field-frame";
+import { Thumbnail } from "@/components/thumbnail";
 import { useAppForm } from "@/components/form/use-app-form";
 import { applyApiFieldErrors } from "@/components/form/api-errors";
 import { formatNumber } from "@/lib/utils";
@@ -86,7 +87,7 @@ function ProductPicker({ onPick }: { onPick: (item: Omit<OrderItem, "quantity">)
         <ComboboxList>
           {({ value: id }: { value: number }) => (
             <ComboboxItem key={id} value={id}>
-              <img src={byId.get(id)?.thumbnail} alt="" className="size-6 rounded bg-muted object-cover" />
+              <Thumbnail src={byId.get(id)?.thumbnail} className="size-6 rounded" />
               <span className="flex-1 truncate-auto">{byId.get(id)?.title}</span>
               <span className="text-muted-foreground">${formatNumber(byId.get(id)?.price ?? 0, 2)}</span>
             </ComboboxItem>
@@ -181,8 +182,12 @@ export const OrderForm = ({ prevData, onClose }: OrderFormProps) => {
 
               <ul className="divide-y rounded-md border empty:hidden">
                 {field.state.value.map((item, index) => (
-                  <li key={item.productId} className="flex items-center gap-3 p-2">
-                    <img src={item.thumbnail} alt="" className="size-9 rounded bg-muted object-cover" />
+                  // A picked product's row eases in (200ms), so the list grows rather than jumps.
+                  <li
+                    key={item.productId}
+                    className="flex items-center gap-3 p-2 transition-[opacity,translate] duration-200 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0"
+                  >
+                    <Thumbnail src={item.thumbnail} className="size-9 rounded" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate-auto text-sm">{item.title}</div>
                       <div className="text-xs text-muted-foreground">${formatNumber(item.price, 2)}</div>

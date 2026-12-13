@@ -1,6 +1,7 @@
 import { m } from "@/paraglide/messages.js";
 import { DataTable, DataTableFeatures, DateCell, FilterDef, MoneyCell, RowActions } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
+import { Thumbnail } from "@/components/thumbnail";
 import { TypeBadge } from "@/components/type-badge";
 import { getProducts, useCategoryOptions, useDeleteProducts } from "@/features/products/services";
 import { ColumnDef } from "@tanstack/react-table";
@@ -60,12 +61,7 @@ export const ProductTable = () => {
         enableSorting: true,
         cell: ({ row }) => (
           <div className="flex min-w-0 items-center gap-2">
-            <img
-              src={row.original.thumbnail}
-              alt=""
-              loading="lazy"
-              className="size-7 shrink-0 rounded-md bg-muted object-cover"
-            />
+            <Thumbnail src={row.original.thumbnail} className="size-7 rounded-md" />
             <span className="truncate-auto font-medium">{row.original.name}</span>
           </div>
         ),

@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { MoneyCell, StatStrip } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
+import { Thumbnail } from "@/components/thumbnail";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -51,12 +52,7 @@ export function Dashboard() {
         <Panel title={m.dashboard_low_stock()} to="/products" sort="stock" query={lowStock}>
           {(product) => (
             <li key={product.productId} className={ROW}>
-              <img
-                src={product.thumbnail}
-                alt=""
-                loading="lazy"
-                className="size-7 shrink-0 rounded-md bg-muted object-cover"
-              />
+              <Thumbnail src={product.thumbnail} className="size-7 rounded-md" />
               <span className="min-w-0 flex-1 truncate-auto font-medium">{product.name}</span>
               <span className="@max-sm:hidden">
                 <StatusBadge status={product.availability} />
