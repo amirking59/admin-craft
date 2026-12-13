@@ -79,14 +79,14 @@ export const ProductTable = () => {
         accessorKey: "category",
         header: m.products_category(),
         cell: ({ row }) => <TypeBadge type={row.original.category} icons={CATEGORY_ICONS} />,
-        size: 160,
-        meta: { showFrom: "md" },
+        size: 176,
+        meta: { showFrom: "lg" },
       },
       {
         accessorKey: "availability",
         header: m.products_status(),
         cell: ({ row }) => <StatusBadge status={row.original.availability} />,
-        size: 120,
+        size: 128,
         meta: { showFrom: "sm" },
       },
       {
@@ -102,20 +102,20 @@ export const ProductTable = () => {
         header: m.products_stock(),
         enableSorting: true,
         cell: ({ row }) => formatNumber(row.original.stock),
-        size: 70,
+        size: 72,
         meta: { align: "end", showFrom: "md" },
       },
       {
         accessorKey: "createdAt",
         header: m.products_created(),
         cell: ({ row }) => <DateCell value={row.original.createdAt} time={false} />,
-        size: 90,
+        size: 104,
         meta: { showFrom: "lg" },
       },
       {
         id: "actions",
         enableHiding: false,
-        size: 72,
+        size: 48,
         cell: ({ row }) => (
           <RowActions
             item={m.products_product()}

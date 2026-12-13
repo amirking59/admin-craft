@@ -2,7 +2,7 @@ import { m } from "@/paraglide/messages.js";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTheme } from "next-themes";
-import { House, Languages, LogOut, Moon, Search, Sun } from "lucide-react";
+import { Languages, LogOut, Moon, Search, Sun } from "lucide-react";
 import { getLocale, locales, setLocale } from "@/paraglide/runtime.js";
 import { navItems } from "@/components/app-sidebar/nav-main";
 import { localeLabels } from "@/components/app-sidebar/nav-user/locale-select";
@@ -79,10 +79,6 @@ export function CommandMenu() {
             <CommandEmpty>{m.no_items_found()}</CommandEmpty>
 
             <CommandGroup heading={m.navigation()}>
-              <CommandItem onSelect={() => run(() => navigate({ to: "/" }))}>
-                <House />
-                {m.home()}
-              </CommandItem>
               {navItems.map((page) => (
                 <CommandItem key={page.route} onSelect={() => run(() => navigate({ to: page.route }))}>
                   <page.icon />

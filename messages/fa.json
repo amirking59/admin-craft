@@ -117,5 +117,10 @@
   "table_select_all": "انتخاب همه‌ی این صفحه",
   "table_select_row": "انتخاب ردیف",
   "orders_total_usd": "مبلغ کل (USD)",
-  "products_price_usd": "قیمت (USD)"
+  "products_price_usd": "قیمت (USD)",
+  "dashboard_overview": "نمای کلی",
+  "dashboard_latest_orders": "آخرین سفارش‌ها",
+  "dashboard_low_stock": "موجودی رو به اتمام",
+  "dashboard_view_all": "مشاهده همه",
+  "dashboard_left": "{count} عدد مانده"
 }

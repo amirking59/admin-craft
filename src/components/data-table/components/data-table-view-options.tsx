@@ -109,7 +109,6 @@ export function DataTableViewOptions() {
                 placeholder={m.table_view_name()}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="h-8"
               />
             </div>
             <Button type="submit" size="sm" disabled={!name.trim()}>

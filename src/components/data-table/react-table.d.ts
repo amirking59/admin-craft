@@ -19,7 +19,7 @@ declare module "@tanstack/react-table" {
      * `lg` 56rem. As Linear drops a row's lesser properties, so a phone keeps one line per row, not a sideways scroll.
      */
     showFrom?: "sm" | "md" | "lg";
-    /** The column that takes the room left over, and gives it up first: its text cuts short with "…" (a name, a title). */
+    /** The one column with no fixed width: it takes the room the others leave, and its text cuts short with "…". */
     grow?: boolean;
   }
 

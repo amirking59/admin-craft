@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 import { ThemeSwitcher } from "@/components/app-sidebar/nav-user/theme-switcher";
 import { LocaleSelect } from "@/components/app-sidebar/nav-user/locale-select";
@@ -51,8 +51,34 @@ function UserSummary({ user }: { user?: User }) {
   );
 }
 
+/** The menu's trigger, one slim line as in Vercel's sidebar: a small round avatar and the name. The email is in the menu. */
+function UserLine({ user }: { user?: User }) {
+  if (!user) {
+    return (
+      <>
+        <Skeleton className="size-5 rounded-full" />
+        <Skeleton className="h-3.5 w-24" />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Avatar className="size-5">
+        <AvatarImage src={user.image} alt="" />
+        <AvatarFallback className="text-[10px]">
+          {user.firstName[0]}
+          {user.lastName[0]}
+        </AvatarFallback>
+      </Avatar>
+      <span className="truncate text-[13px] font-medium">
+        {user.firstName} {user.lastName}
+      </span>
+    </>
+  );
+}
+
 export function NavUser() {
-  const { isMobile } = useSidebar();
   const { data: user } = useProfile();
 
   return (
@@ -61,21 +87,13 @@ export function NavUser() {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <SidebarMenuButton
-                size="lg"
-                className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
-              />
+              <SidebarMenuButton className="ps-1.5 data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground" />
             }
           >
-            <UserSummary user={user} />
-            <ChevronsUpDown className="ms-auto size-4" />
+            <UserLine user={user} />
+            <ChevronsUpDown className="ms-auto size-3.5! text-muted-foreground" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-(--anchor-width) min-w-56 rounded-lg"
-            side={isMobile ? "bottom" : "inline-end"}
-            align="end"
-            sideOffset={4}
-          >
+          <DropdownMenuContent className="w-(--anchor-width)" side="top" align="start" sideOffset={4}>
             <DropdownMenuGroup>
               <DropdownMenuLabel className="flex items-center gap-2 p-1.5 font-normal">
                 <UserSummary user={user} />

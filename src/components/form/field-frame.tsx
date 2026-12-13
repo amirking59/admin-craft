@@ -14,7 +14,7 @@ export interface FieldFrameProps {
 /** The label's "required" mark: an asterisk to see, the word for a screen reader. */
 export const RequiredMark = () => (
   <>
-    <span aria-hidden className="-ms-1 text-destructive">
+    <span aria-hidden className="-ms-1">
       *
     </span>
     <span className="sr-only">{m.required()}</span>
@@ -34,7 +34,11 @@ export function FieldFrame({
   return (
     <Field data-invalid={isInvalid}>
       {label && (
-        <FieldLabel htmlFor={field.name}>
+        // Small and muted, as the table's column names and the totals' labels are; red once the field is invalid.
+        <FieldLabel
+          htmlFor={field.name}
+          className="text-xs text-muted-foreground group-data-[invalid=true]/field:text-destructive"
+        >
           {label}
           {required && <RequiredMark />}
         </FieldLabel>

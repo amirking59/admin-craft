@@ -18,21 +18,15 @@ interface TableViewProps {
 // Container queries, on the table's own width (see `meta.showFrom`). Written out whole, so Tailwind finds them.
 const HIDDEN_BELOW = { sm: "@max-md:hidden", md: "@max-2xl:hidden", lg: "@max-4xl:hidden" } as const;
 
-/**
- * A column's classes, on its header and every cell alike: left out below its `showFrom`; lined up on the end; and the
- * `grow` column takes what room is left (`w-full`) and none it would need for its text (`max-w-0`), so it cuts short.
- */
+/** A column's classes, on its header and every cell alike: left out below its `showFrom`, and lined up on the end. */
 const columnClass = (meta?: ColumnMeta<DataTableFeatures, RowData>) =>
-  cn(
-    meta?.showFrom && HIDDEN_BELOW[meta.showFrom],
-    meta?.align === "end" && "text-end",
-    meta?.grow && "w-full max-w-0",
-  );
+  cn(meta?.showFrom && HIDDEN_BELOW[meta.showFrom], meta?.align === "end" && "text-end");
 
 /**
  * The rows, straight on the page: no box around them, hairlines between them, and a quiet header of small muted names.
- * The same on a phone, one line per row: columns marked `showFrom` drop out as the table narrows, and the `grow` one
- * shrinks. Columns hold their `size` from 42rem up; below that each takes what its content needs.
+ * The same on a phone, one line per row: columns marked `showFrom` drop out as the table narrows.
+ * Fixed layout: every column is its `size` and the `grow` one takes what's left, whatever the rows hold, so nothing
+ * moves as they load or the page turns. A cell's content that doesn't fit is cut off, not let push its column wider.
  * Rows are `rowHeight` tall, loaded or loading: no padding above and below a cell to push them taller.
  * Each row is a `group/row`, so a cell can show its controls on hover only (see RowActions).
  */
@@ -41,7 +35,7 @@ export function TableView({ isLoading, rowHeight, empty = m.table_no_results() }
   return (
     <div className="@container">
       {/* Tabular figures throughout, so numbers in a column line up digit under digit wherever they sit. */}
-      <Table className="tabular-nums">
+      <Table className="table-fixed tabular-nums">
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
@@ -50,8 +44,8 @@ export function TableView({ isLoading, rowHeight, empty = m.table_no_results() }
                   key={header.id}
                   aria-sort={getAriaSort(header.column)}
                   className={cn(
-                    "h-9 text-xs font-normal text-muted-foreground @2xl:min-w-(--size)",
-                    !header.column.columnDef.meta?.grow && "@2xl:w-(--size)",
+                    "h-9 text-xs font-normal text-muted-foreground",
+                    !header.column.columnDef.meta?.grow && "w-(--size)",
                     columnClass(header.column.columnDef.meta),
                   )}
                   style={{ "--size": `${header.getSize()}px` } as React.CSSProperties}
@@ -87,7 +81,14 @@ export function TableView({ isLoading, rowHeight, empty = m.table_no_results() }
                 style={{ height: rowHeight }}
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className={cn("py-0", columnClass(cell.column.columnDef.meta))}>
+                  <TableCell
+                    key={cell.id}
+                    className={cn(
+                      // Cut off what doesn't fit, but not a checkbox's, whose click area reaches past its box.
+                      "py-0 [&:not(:has([role=checkbox]))]:overflow-hidden",
+                      columnClass(cell.column.columnDef.meta),
+                    )}
+                  >
                     <CellTooltip cell={cell}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</CellTooltip>
                   </TableCell>
                 ))}

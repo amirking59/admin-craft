@@ -117,5 +117,10 @@
   "table_select_all": "Select all on this page",
   "table_select_row": "Select row",
   "orders_total_usd": "Total (USD)",
-  "products_price_usd": "Price (USD)"
+  "products_price_usd": "Price (USD)",
+  "dashboard_overview": "Overview",
+  "dashboard_latest_orders": "Latest orders",
+  "dashboard_low_stock": "Low stock",
+  "dashboard_view_all": "View all",
+  "dashboard_left": "{count} left"
 }

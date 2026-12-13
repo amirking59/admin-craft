@@ -3,11 +3,11 @@ import { useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
-import { DataTable, DataTableFeatures, FilterDef, MoneyCell, RowActions, TableStat } from "@/components/data-table";
+import { DataTable, DataTableFeatures, FilterDef, MoneyCell, RowActions } from "@/components/data-table";
 import { DialogButton } from "@/components/dialog-button";
-import { formatNumber } from "@/lib/utils";
+import { formatNumber, initials } from "@/lib/utils";
 import { Order } from "@/features/orders/types";
-import { getOrders, useCustomerOptions, useDeleteOrders } from "@/features/orders/services";
+import { getOrders, useCustomerOptions, useDeleteOrders, orderStats } from "@/features/orders/services";
 import { OrderForm } from "@/features/orders/components/order-form";
 
 // DummyJSON filters carts by customer only.
@@ -15,23 +15,9 @@ const filters: FilterDef[] = [
   { name: "customer", label: m.orders_customer, type: "select", useOptions: useCustomerOptions },
 ];
 
-const stats: TableStat[] = [
-  { key: "orders", label: m.orders_title },
-  { key: "units", label: m.orders_units },
-  { key: "paid", label: m.orders_paid_usd },
-  { key: "discount", label: m.orders_discount_usd },
-];
-
 // To the cent: the subtraction leaves float dust (14.230000000000004), which an export would carry.
 const discountOf = (order: Order) => Math.round((order.total - order.discountedTotal) * 100) / 100;
 const orderKey = (order: Order) => String(order.orderId);
-// "Emily Johnson" → "EJ".
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("");
 
 export const OrderTable = () => {
   const { mutateAsync: deleteOrders } = useDeleteOrders();
@@ -87,14 +73,14 @@ export const OrderTable = () => {
           tooltip: (context) => context.row.original.items.map((item) => `${item.quantity} × ${item.title}`).join(", "),
           showFrom: "md",
         },
-        size: 220,
+        size: 180,
       },
       {
         accessorKey: "totalQuantity",
         header: m.orders_quantity(),
         enableSorting: true,
         cell: ({ row }) => formatNumber(row.original.totalQuantity),
-        size: 80,
+        size: 72,
         meta: { align: "end", showFrom: "sm" },
       },
       {
@@ -103,7 +89,7 @@ export const OrderTable = () => {
         enableSorting: true,
         // What's paid.
         cell: ({ row }) => <MoneyCell value={row.original.discountedTotal} />,
-        size: 130,
+        size: 120,
         meta: { align: "end" },
       },
       {
@@ -122,7 +108,7 @@ export const OrderTable = () => {
       {
         id: "actions",
         enableHiding: false,
-        size: 72,
+        size: 48,
         cell: ({ row }) => (
           <RowActions
             item={m.orders_order()}
@@ -141,7 +127,7 @@ export const OrderTable = () => {
       queryFn={getOrders}
       columns={columns}
       filters={filters}
-      stats={stats}
+      stats={orderStats}
       title={m.orders_title()}
       actions={[
         <DialogButton

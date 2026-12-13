@@ -51,7 +51,8 @@ function Breadcrumbs() {
 /** The bar above every page: the sidebar toggle, the breadcrumbs, and the command menu's search box. */
 export function AppHeader() {
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4 md:px-6">
+    // Stays at the top as the page scrolls under it.
+    <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-4 md:px-6">
       {/* Opens the sidebar on a phone; on a desktop it stays open. */}
       <SidebarTrigger className="-ms-1 md:hidden" />
       {/* `self-auto`: centred like the rest of the bar, not stretched (from the top) to its 16px. */}

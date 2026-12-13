@@ -1,6 +1,12 @@
 import { m } from "@/paraglide/messages.js";
 import { CreateOrderParams, Order, UpdateOrderParams } from "@/features/orders/types";
-import { DataTableQueryParams, FilterOption, FilterOptions, TableQueryFnResponse } from "@/components/data-table";
+import {
+  DataTableQueryParams,
+  FilterOption,
+  FilterOptions,
+  TableQueryFnResponse,
+  TableStat,
+} from "@/components/data-table";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/configs/api";
@@ -73,6 +79,14 @@ const sortFields: Record<string, string> = {
   totalQuantity: "totalQuantity",
   discountedTotal: "discountedTotal",
 };
+
+/** The totals getOrders sends in `additional`, labelled: the tiles over the orders table and on the home page. */
+export const orderStats: TableStat[] = [
+  { key: "orders", label: m.orders_title },
+  { key: "units", label: m.orders_units },
+  { key: "paid", label: m.orders_paid_usd },
+  { key: "discount", label: m.orders_discount_usd },
+];
 
 export const getOrders = async ({ page, sort, filters }: DataTableQueryParams): TableQueryFnResponse<Order> => {
   const customer = typeof filters?.customer === "string" ? filters.customer : "";

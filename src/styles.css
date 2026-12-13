@@ -39,7 +39,8 @@
   --chart-4: oklch(0.76 0.13 75);
   --chart-5: oklch(0.6 0.01 286);
   /* The sidebar is the canvas, set apart by its border only. */
-  --sidebar: var(--background);
+  /* The ground the page's panel sits in (and the sidebar on it): a step darker than the panel. */
+  --sidebar: oklch(0.965 0.002 286);
   --sidebar-foreground: oklch(0.38 0.01 286);
   --sidebar-primary: oklch(0.53 0.15 277);
   --sidebar-primary-foreground: oklch(0.99 0 0);
@@ -85,7 +86,7 @@
   --chart-3: oklch(0.72 0.1 185);
   --chart-4: oklch(0.8 0.12 75);
   --chart-5: oklch(0.55 0.01 286);
-  --sidebar: var(--background);
+  --sidebar: oklch(0.12 0.002 286);
   --sidebar-foreground: oklch(0.72 0.008 286);
   --sidebar-primary: oklch(0.6 0.14 277);
   --sidebar-primary-foreground: oklch(0.99 0 0);

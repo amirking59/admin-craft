@@ -66,10 +66,7 @@ function DrawerClose({ ...props }: React.ComponentProps<typeof DrawerPrimitive.D
 
 function DrawerOverlay({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.DrawerBackdrop>) {
   return (
-    <DrawerPrimitive.DrawerBackdrop
-      className={cn("fixed inset-0 bg-black/10 select-none supports-backdrop-filter:backdrop-blur-xs", className)}
-      {...props}
-    />
+    <DrawerPrimitive.DrawerBackdrop className={cn("fixed inset-0 bg-black/50 select-none", className)} {...props} />
   );
 }
 

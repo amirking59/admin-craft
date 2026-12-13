@@ -84,3 +84,11 @@ export const formatNumber = (number = 0, decimalPlaces = 0, compact = false, for
 
   return formattedNumber;
 };
+
+/** A name's first letters, at most two: "Emily Johnson" → "EJ". */
+export const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("");

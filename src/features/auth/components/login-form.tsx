@@ -25,12 +25,12 @@ export function LoginForm() {
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col gap-6">
+      <form.Form className="flex w-full flex-col gap-6">
         <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className="text-2xl font-bold">{m.auth_login_title()}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{m.auth_login_title()}</h1>
           <p className="text-sm text-balance text-muted-foreground">{m.auth_login_description()}</p>
         </div>
-        <div className="grid gap-6">
+        <div className="grid gap-4">
           <form.AppField name="username">
             {(field) => <field.TextField label={m.auth_username()} autoComplete="username" dir="ltr" />}
           </form.AppField>

@@ -28,9 +28,9 @@ export function StatStrip({ stats, values, loading }: StatStripProps) {
           return (
             <div key={key} className="min-w-0 bg-card px-4 py-3 whitespace-nowrap">
               <dt className="text-xs text-muted-foreground">{label()}</dt>
-              {/* The figure leads: larger, tight, tabular; its label stays small and muted. */}
-              <dd className="mt-1 text-lg leading-7 font-medium tracking-tight tabular-nums @2xl:text-xl">
-                {loading ? <Skeleton className="my-1.5 h-4 w-20" /> : value == null ? <Dash /> : formatNumber(value, 2)}
+              {/* The figure leads: larger, tight, tabular. One line tall, loading or loaded, so nothing below moves. */}
+              <dd className="mt-1 flex h-7 items-center text-lg leading-7 font-medium tracking-tight tabular-nums @2xl:text-xl">
+                {loading ? <Skeleton className="h-4 w-20" /> : value == null ? <Dash /> : formatNumber(value, 2)}
               </dd>
             </div>
           );

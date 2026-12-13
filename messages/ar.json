@@ -117,5 +117,10 @@
   "table_select_all": "تحديد الكل في هذه الصفحة",
   "table_select_row": "تحديد الصف",
   "orders_total_usd": "الإجمالي (USD)",
-  "products_price_usd": "السعر (USD)"
+  "products_price_usd": "السعر (USD)",
+  "dashboard_overview": "نظرة عامة",
+  "dashboard_latest_orders": "أحدث الطلبات",
+  "dashboard_low_stock": "مخزون منخفض",
+  "dashboard_view_all": "عرض الكل",
+  "dashboard_left": "متبقٍ {count}"
 }

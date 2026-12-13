@@ -276,8 +276,7 @@ export function PinnedFilters() {
   const { pinned, liveField } = useFilterBar();
 
   return pinned.map((filter) => (
-    // As tall as the header's small buttons (32px) rather than a form input (36px), so the row lines up.
-    <div key={filter.name} className="min-w-0 flex-1 @2xl:w-64 @2xl:flex-none [&_[data-slot=input-group]]:h-8">
+    <div key={filter.name} className="min-w-0 flex-1 @2xl:w-64 @2xl:flex-none">
       {liveField(filter)}
     </div>
   ));

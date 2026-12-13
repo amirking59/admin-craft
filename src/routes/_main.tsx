@@ -15,9 +15,11 @@ export const Route = createFileRoute("/_main")({
 function Layout() {
   return (
     // Always open on a desktop (no collapsing); on a phone it's a sheet the header's button opens.
-    <SidebarProvider open>
+    <SidebarProvider open style={{ "--sidebar-width": "15rem" } as React.CSSProperties}>
       <AppSidebar />
-      <SidebarInset>
+      {/* On a desktop the page is a panel set into the sidebar's darker ground, as in Linear and Vercel: a hairline
+          edge, and it scrolls inside itself, so its corners and header stay put. A phone scrolls the window. */}
+      <SidebarInset className="md:h-[calc(100svh-1rem)] md:overflow-y-auto md:border md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-none">
         <AppHeader />
 
         <div className="flex flex-1 flex-col px-4 pb-4 md:px-6">

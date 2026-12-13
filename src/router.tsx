@@ -12,6 +12,8 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // On a desktop the page scrolls inside its panel (SidebarInset, a <main>), not the window: start it at the top too.
+    scrollToTopSelectors: ["main"],
     // qs keeps the nested `filters[status][]=…&page[index]=1` URLs the data table relies on.
     parseSearch: (search) => qs.parse(search, { ignoreQueryPrefix: true }),
     stringifySearch: (search) =>
