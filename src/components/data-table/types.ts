@@ -59,6 +59,11 @@ export type FilterDef = {
   /** Always shown, first in the table's header, applied as you type (e.g. a search box), instead of behind "+ Filter". */
   pinned?: boolean;
   /**
+   * The id of the column it filters: its editor is then a box under that column's name, instead of behind "+ Filter".
+   * While the column isn't on screen (hidden, or left out of a narrow table), it's behind "+ Filter" again.
+   */
+  column?: string;
+  /**
    * How the value reads on the chip. Defaults to the options' labels, the date, or the value(s) joined with commas.
    * For a `number` it formats one end of the range (e.g. `$1,250`).
    */
@@ -88,6 +93,22 @@ export type FilterDef = {
       input: () => React.ReactNode;
     }
 );
+
+/**
+ * Something to do to the picked rows, from the bar that shows while there are any: a confirm dialog lists them, then
+ * each row's result as it comes (see BulkRunDialog).
+ */
+export type BulkAction<TData> = {
+  /** A message function, e.g. `m.table_delete`. */
+  label: () => string;
+  icon: LucideIcon;
+  destructive?: boolean;
+  /**
+   * Runs for one row at a time, a few rows at once. What it throws is that row's failure, shown under it, so an API
+   * call passes `silent: true` to leave out its own toast.
+   */
+  run: (row: TData) => Promise<unknown>;
+};
 
 /** Totals over the whole list (not just this page), sent with it. */
 export type TableAdditional = Record<string, number>;

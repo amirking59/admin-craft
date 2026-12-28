@@ -23,7 +23,9 @@ export const DataTableSortHeader = <TData extends RowData, TValue>({
   column,
   children,
 }: DataTableSortHeaderProps<TData, TValue>) => {
-  if (!column.getCanSort()) return children;
+  // A name too long for its column (made narrower, say) cuts short with "…".
+  if (!column.getCanSort())
+    return typeof children === "string" ? <span className="block truncate">{children}</span> : children;
 
   const sort = column.getIsSorted();
   const SortIcon = sort === "desc" ? ArrowDownIcon : sort === "asc" ? ArrowUpIcon : ChevronsUpDownIcon;
@@ -33,11 +35,11 @@ export const DataTableSortHeader = <TData extends RowData, TValue>({
       type="button"
       onClick={column.getToggleSortingHandler()}
       className={cn(
-        "group -mx-1 inline-flex items-center gap-1 rounded-sm px-1 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group -mx-1 inline-flex max-w-[calc(100%+--spacing(2))] items-center gap-1 rounded-sm px-1 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
         sort && "text-foreground",
       )}
     >
-      {children}
+      <span className="truncate">{children}</span>
       <SortIcon className={cn("size-3.5 shrink-0", !sort && "opacity-40 group-hover:opacity-100")} />
     </button>
   );

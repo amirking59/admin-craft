@@ -91,7 +91,9 @@ const createProduct = (data: CreateProductParams) => api("/products/add", { meth
 const updateProduct = ({ productId, ...data }: UpdateProductParams) =>
   api(`/products/${productId}`, { method: "PUT", body: toApi(data) });
 
-const deleteProduct = (productId: number) => api(`/products/${productId}`, { method: "DELETE" });
+/** `silent`: without the error's toast, for a caller that shows it (a bulk run, under each row). */
+export const deleteProduct = (productId: number, silent = false) =>
+  api(`/products/${productId}`, { method: "DELETE", silent });
 
 export const useCreateProduct = () => {
   const queryClient = useQueryClient();
@@ -115,11 +117,10 @@ export const useUpdateProduct = () => {
   });
 };
 
-/** Deletes one or several (DummyJSON deletes one at a time), with one toast for all. */
-export const useDeleteProducts = () => {
+export const useDeleteProduct = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (ids: number[]) => Promise.all(ids.map(deleteProduct)),
+    mutationFn: (productId: number) => deleteProduct(productId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       toast.success(m.delete_success());

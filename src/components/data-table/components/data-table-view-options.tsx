@@ -24,7 +24,8 @@ const focusOnMount = (element: HTMLInputElement | null) => element?.focus();
 
 /**
  * "View", like Linear's display options, as a menu: the table's saved views (a DataTable's only, see useSavedViews),
- * one click each to apply and × to forget, then "Save current view…"; then a checkbox per column that can be hidden.
+ * one click each to apply and × to forget, then "Save current view…"; then a checkbox per column that can be hidden,
+ * and the way back to the columns' own widths.
  */
 export function DataTableViewOptions() {
   const { table } = useTableContext();
@@ -170,6 +171,12 @@ export function DataTableViewOptions() {
                 onSelect={() => columns.forEach((column) => column.toggleVisibility(true))}
               >
                 {m.table_show_all()}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={Object.keys(table.state.columnSizing).length === 0}
+                onSelect={() => table.resetColumnSizing(true)}
+              >
+                {m.table_reset_widths()}
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </>

@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { flushSync } from "react-dom";
 import { ComboboxInput as ComboboxInputPrimitive, ComboboxTrigger } from "@ui-sdk/react/combobox";
 import { createCommandController } from "@ui-sdk/react/command";
-import { useDebounceValue } from "usehooks-ts";
+import { useDebounceValue, useResizeObserver } from "usehooks-ts";
 import { Check, ChevronLeft, ChevronRight, ListFilter as FilterIcon, Plus, Search, X } from "lucide-react";
 import { useTableContext } from "@/components/data-table/table-context";
 import type { FilterDef, FilterOption, FilterOptions, FilterValue } from "@/components/data-table/types";
@@ -59,7 +59,7 @@ const formatRange = (filter: FilterDef, value: FilterValue) => {
 };
 
 /** `options`: a list filter's options, for its values' labels. */
-const formatFilterValue = (filter: FilterDef, value: FilterValue, options: FilterOption[]) => {
+export const formatFilterValue = (filter: FilterDef, value: FilterValue, options: FilterOption[]) => {
   if (filter.type === "number" || filter.type === "dateRange") return formatRange(filter, value);
   if (filter.formatValue) return filter.formatValue(value);
   if (filter.type === "date") return formatDate(String(value), false);
@@ -104,9 +104,39 @@ const fieldInput = (filter: FilterDef, value: FilterValue, onChange: (value: str
 const asStrings = (value: unknown) => (Array.isArray(value) ? value.map(String) : String(value ?? ""));
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(asStrings(a)) === JSON.stringify(asStrings(b));
 
-/** What the filter bar's parts share: the filters, their draft form, and which one is being edited or added. */
-function useFilterBarState() {
+// How wide the table is for each `meta.showFrom`, in rem: the container queries of TableView's HIDDEN_BELOW.
+const SHOWN_FROM = { sm: 28, md: 42, lg: 56 } as const;
+
+/** The columns on screen, by id: not the hidden ones, nor those left out at this width (`meta.showFrom`). */
+function useColumnsOnScreen(container: React.RefObject<HTMLElement | null>) {
   const { table } = useTableContext();
+  // The steps that fit, so a resize redraws the table only as a column comes or goes.
+  const [fitting, setFitting] = useState("sm md lg");
+  useResizeObserver({
+    ref: container as React.RefObject<HTMLElement>,
+    onResize: ({ width = 0 }) => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      setFitting(
+        Object.entries(SHOWN_FROM)
+          .filter(([, from]) => width >= from * rem)
+          .map(([step]) => step)
+          .join(" "),
+      );
+    },
+  });
+  const steps = fitting.split(" ");
+  return new Set(
+    table
+      .getVisibleLeafColumns()
+      .filter(({ columnDef: { meta } }) => !meta?.showFrom || steps.includes(meta.showFrom))
+      .map((column) => column.id),
+  );
+}
+
+/** What the filter bar's parts share: the filters, their draft form, and which one is being edited or added. */
+function useFilterBarState(container: React.RefObject<HTMLElement | null>) {
+  const { table } = useTableContext();
+  const onScreen = useColumnsOnScreen(container);
   const filters = useMemo(() => table.options.meta?.filters ?? [], [table.options.meta?.filters]);
 
   const appliedKey = JSON.stringify(filtersArrayToObject(table.state.columnFilters));
@@ -197,13 +227,19 @@ function useFilterBarState() {
   );
 
   const pinned = filters.filter((filter) => filter.pinned);
-  const chips = filters.filter((filter) => !filter.pinned && (filter.name in applied || filter.name === active));
+  // Under its column's name (see ColumnFilter), while that's on screen; otherwise it's one of the rest.
+  const inColumn = new Map(
+    filters.flatMap((filter) =>
+      !filter.pinned && filter.column && onScreen.has(filter.column) ? [[filter.column, filter] as const] : [],
+    ),
+  );
+  const rest = filters.filter((filter) => !filter.pinned && inColumn.get(filter.column ?? "") !== filter);
+  const chips = rest.filter((filter) => filter.name in applied || filter.name === active);
   // In "+ Filter": a filter with options or dates always (its values can be picked there, like Linear); others
   // until they have a chip.
-  const addable = filters.filter(
+  const addable = rest.filter(
     (filter) =>
-      !filter.pinned &&
-      (isListFilter(filter) || isCalendarFilter(filter) || (!(filter.name in applied) && filter.name !== active)),
+      isListFilter(filter) || isCalendarFilter(filter) || (!(filter.name in applied) && filter.name !== active),
   );
 
   return {
@@ -225,6 +261,8 @@ function useFilterBarState() {
     remove,
     liveField,
     pinned,
+    inColumn,
+    rest,
     chips,
     addable,
   };
@@ -232,37 +270,48 @@ function useFilterBarState() {
 
 const FilterBarContext = createContext<ReturnType<typeof useFilterBarState> | null>(null);
 
-function useFilterBar() {
+export function useFilterBar() {
   const state = useContext(FilterBarContext);
   if (!state) throw new Error("The filter bar's parts go inside FilterBarProvider.");
   return state;
 }
 
+/** Whether any column has a filter's box under its name. Never in a table with no filter bar (SimpleDataTable). */
+export const useHasColumnFilters = () => !!useContext(FilterBarContext)?.inColumn.size;
+
 /**
- * The table's filters, read from and written to the URL through the table's column filters, for its two parts:
+ * The table's filters, read from and written to the URL through the table's column filters, for its parts:
  * - FilterButton, in the table's header: "+ Filter" lists the unset ones, with a line to type into, so a long list
  *   stays easy to use; a text or number filter picked there gets its chip, with its editor open under it
  * - PinnedFilters, first in the header: they sit inline and apply as you type
  * - FilterBar, below it: the rest show once set, each as a button group (the filter, and × to remove it), the filter
  *   opening it alone in a popover, then a "+" to add another
+ * - ColumnFilter, in the table: a filter that names its `column` has a box under that column's name instead
  */
-export function FilterBarProvider({ children }: { children: React.ReactNode }) {
-  return <FilterBarContext.Provider value={useFilterBarState()}>{children}</FilterBarContext.Provider>;
+export function FilterBarProvider({
+  container,
+  children,
+}: {
+  /** What the table is as wide as, to know which columns are on screen. */
+  container: React.RefObject<HTMLElement | null>;
+  children: React.ReactNode;
+}) {
+  return <FilterBarContext.Provider value={useFilterBarState(container)}>{children}</FilterBarContext.Provider>;
 }
 
 /**
- * "+ Filter": in the table's header, an icon with how many filters are set (pinned ones show where they are); `plus`,
- * the "+" after the chips.
+ * "+ Filter": in the table's header, an icon with how many filters are set (pinned ones and a column's show where they
+ * are); `plus`, the "+" after the chips.
  */
 export function FilterButton({ plus = false }: { plus?: boolean }) {
-  const { filters, applied, addable, openChip, setCustom, setFilter } = useFilterBar();
+  const { rest, applied, addable, openChip, setCustom, setFilter } = useFilterBar();
   if (addable.length === 0) return null;
 
   return (
     <AddFilterMenu
       plus={plus}
       filters={addable}
-      count={filters.filter((filter) => !filter.pinned && filter.name in applied).length}
+      count={rest.filter((filter) => filter.name in applied).length}
       onPick={openChip}
       onCustom={(name) => setCustom({ name, open: true })}
       values={applied}
@@ -284,22 +333,7 @@ export function PinnedFilters() {
 
 /** The table's set filters, as chips, then a "+" to add another; and a "Custom…" date's dialog. */
 export function FilterBar() {
-  const {
-    table,
-    applied,
-    editing,
-    setEditing,
-    setActive,
-    custom,
-    setCustom,
-    customFilter,
-    optionsOf,
-    form,
-    apply,
-    setFilter,
-    remove,
-    chips,
-  } = useFilterBar();
+  const { table, applied, custom, setCustom, customFilter, optionsOf, setFilter, remove, chips } = useFilterBar();
 
   return (
     <>
@@ -309,72 +343,22 @@ export function FilterBar() {
           {chips.map((filter) => {
             const value = applied[filter.name];
             const label = filter.label();
-            const chip: ChipProps = {
-              open: editing === filter.name,
-              onOpenChange: (open) => {
-                setEditing(open ? filter.name : null);
-                if (open) setActive(filter.name);
-              },
-              onOpenChangeComplete: (open) => {
-                if (!open) setActive((current) => (current === filter.name ? null : current));
-              },
-              trigger: <Button variant="outline" size="sm" className="max-w-72 min-w-28 justify-start font-normal" />,
-              triggerContent: (
-                <>
+
+            return (
+              <ButtonGroup key={filter.name} className="shrink-0">
+                <FilterField
+                  filter={filter}
+                  trigger={
+                    <Button variant="outline" size="sm" className="max-w-72 min-w-28 justify-start font-normal" />
+                  }
+                >
                   <span className="text-muted-foreground">{value ? `${label}:` : label}</span>
                   {value && (
                     <span className="truncate-auto font-medium">
                       {formatFilterValue(filter, value, optionsOf(filter))}
                     </span>
                   )}
-                </>
-              ),
-            };
-
-            return (
-              <ButtonGroup key={filter.name} className="shrink-0">
-                {/* Every change applies at once, like Linear: picking an option right away, typing after a pause. */}
-                <form.AppField
-                  name={filter.name}
-                  listeners={{
-                    onChange: () => {
-                      filter.onValueChange?.(form);
-                      apply();
-                    },
-                    onChangeDebounceMs: isListFilter(filter) || isCalendarFilter(filter) ? 0 : 300,
-                  }}
-                >
-                  {(field) =>
-                    isListFilter(filter) ? (
-                      <OptionsEditor
-                        {...chip}
-                        filter={filter}
-                        value={field.state.value}
-                        onChange={(next, close) => {
-                          field.handleChange(next);
-                          if (close) setEditing(null);
-                        }}
-                      />
-                    ) : (
-                      <FilterEditor {...chip} calendar={isCalendarFilter(filter)}>
-                        {isCalendarFilter(filter) ? (
-                          <FilterCalendar
-                            range={filter.type === "dateRange"}
-                            value={field.state.value}
-                            onChange={(next) => {
-                              field.handleChange(next);
-                              setEditing(null);
-                            }}
-                          />
-                        ) : (
-                          <FieldEditor label={label}>
-                            {fieldInput(filter, field.state.value, field.handleChange)}
-                          </FieldEditor>
-                        )}
-                      </FilterEditor>
-                    )
-                  }
-                </form.AppField>
+                </FilterField>
 
                 {value && (
                   <Button
@@ -426,6 +410,80 @@ export function FilterBar() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/**
+ * A filter's button (a chip, or a box under its column's name) and the editor it opens. Every change applies at once,
+ * like Linear: picking an option right away, typing after a pause.
+ */
+export function FilterField({
+  filter,
+  trigger,
+  children,
+}: {
+  filter: FilterDef;
+  trigger: React.ReactElement;
+  /** What the button says. */
+  children: React.ReactNode;
+}) {
+  const { form, apply, editing, setEditing, setActive } = useFilterBar();
+  const calendar = isCalendarFilter(filter);
+  const chip: ChipProps = {
+    open: editing === filter.name,
+    onOpenChange: (open) => {
+      setEditing(open ? filter.name : null);
+      if (open) setActive(filter.name);
+    },
+    onOpenChangeComplete: (open) => {
+      if (!open) setActive((current) => (current === filter.name ? null : current));
+    },
+    trigger,
+    triggerContent: children,
+  };
+
+  return (
+    <form.AppField
+      name={filter.name}
+      listeners={{
+        onChange: () => {
+          filter.onValueChange?.(form);
+          apply();
+        },
+        onChangeDebounceMs: isListFilter(filter) || calendar ? 0 : 300,
+      }}
+    >
+      {(field) =>
+        isListFilter(filter) ? (
+          <OptionsEditor
+            {...chip}
+            filter={filter}
+            value={field.state.value}
+            onChange={(next, close) => {
+              field.handleChange(next);
+              if (close) setEditing(null);
+            }}
+          />
+        ) : (
+          <FilterEditor {...chip} calendar={calendar}>
+            {calendar ? (
+              <FilterCalendar
+                range={filter.type === "dateRange"}
+                value={field.state.value}
+                onChange={(next) => {
+                  field.handleChange(next);
+                  setEditing(null);
+                }}
+              />
+            ) : (
+              <FieldEditor label={filter.label()}>
+                {fieldInput(filter, field.state.value, field.handleChange)}
+              </FieldEditor>
+            )}
+          </FilterEditor>
+        )
+      }
+    </form.AppField>
   );
 }
 

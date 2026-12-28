@@ -122,5 +122,15 @@
   "dashboard_latest_orders": "Latest orders",
   "dashboard_low_stock": "Low stock",
   "dashboard_view_all": "View all",
-  "dashboard_left": "{count} left"
+  "dashboard_left": "{count} left",
+  "table_resize_column": "Drag to resize, double-click to reset",
+  "table_reset_widths": "Reset column widths",
+  "copied": "Copied",
+  "copy_failed": "Couldn't copy it.",
+  "copy_x": "Copy “{x}”",
+  "close": "Close",
+  "table_stop": "Stop",
+  "table_x_done": "{count} done",
+  "table_x_failed": "{count} failed",
+  "table_x_left": "{count} left"
 }

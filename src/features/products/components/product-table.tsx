@@ -1,11 +1,19 @@
 import { m } from "@/paraglide/messages.js";
-import { DataTable, DataTableFeatures, DateCell, FilterDef, MoneyCell, RowActions } from "@/components/data-table";
+import {
+  BulkAction,
+  DataTable,
+  DataTableFeatures,
+  DateCell,
+  FilterDef,
+  MoneyCell,
+  RowActions,
+} from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { Thumbnail } from "@/components/thumbnail";
 import { TypeBadge } from "@/components/type-badge";
-import { getProducts, useCategoryOptions, useDeleteProducts } from "@/features/products/services";
+import { deleteProduct, getProducts, useCategoryOptions, useDeleteProduct } from "@/features/products/services";
 import { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { convertCase, formatNumber } from "@/lib/utils";
 import { CATEGORY_ICONS, Product } from "@/features/products/types";
 import { DialogButton } from "@/components/dialog-button";
@@ -15,6 +23,11 @@ import { useMemo } from "react";
 // A category's name from its slug ("home-decoration" → "Home Decoration"), as DummyJSON names them.
 const categoryName = (slug: string) => convertCase(slug, "title");
 const productKey = (product: Product) => String(product.productId);
+const productLabel = (product: Product) => product.name;
+
+const bulkActions: BulkAction<Product>[] = [
+  { label: m.table_delete, icon: Trash2, destructive: true, run: ({ productId }) => deleteProduct(productId, true) },
+];
 
 // DummyJSON searches or lists one category, not both, so picking one clears the other.
 const filters: FilterDef[] = [
@@ -40,7 +53,7 @@ const filters: FilterDef[] = [
 ];
 
 export const ProductTable = () => {
-  const { mutateAsync: deleteProducts } = useDeleteProducts();
+  const { mutateAsync: removeProduct } = useDeleteProduct();
 
   // Must be stable: flexRender renders `cell` as a component, so a new function each render remounts
   // every cell and resets its state (e.g. the open delete confirm dialog when the mutation status changes).
@@ -98,7 +111,7 @@ export const ProductTable = () => {
         header: m.products_stock(),
         enableSorting: true,
         cell: ({ row }) => formatNumber(row.original.stock),
-        size: 72,
+        size: 88,
         meta: { align: "end", showFrom: "md" },
       },
       {
@@ -116,12 +129,12 @@ export const ProductTable = () => {
           <RowActions
             item={m.products_product()}
             edit={(close) => <ProductForm prevData={row.original} onClose={close} />}
-            onDelete={() => deleteProducts([row.original.productId])}
+            onDelete={() => removeProduct(row.original.productId)}
           />
         ),
       },
     ],
-    [deleteProducts],
+    [removeProduct],
   );
 
   return (
@@ -142,7 +155,8 @@ export const ProductTable = () => {
       ]}
       initialSort={{ desc: false, id: "productId" }}
       getRowId={productKey}
-      onDeleteRows={(products) => deleteProducts(products.map((product) => product.productId))}
+      getRowLabel={productLabel}
+      bulkActions={bulkActions}
     />
   );
 };

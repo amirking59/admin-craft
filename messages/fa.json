@@ -122,5 +122,15 @@
   "dashboard_latest_orders": "آخرین سفارش‌ها",
   "dashboard_low_stock": "موجودی رو به اتمام",
   "dashboard_view_all": "مشاهده همه",
-  "dashboard_left": "{count} عدد مانده"
+  "dashboard_left": "{count} عدد مانده",
+  "table_resize_column": "برای تغییر عرض بکشید؛ با دوبار کلیک به حالت اول برمی‌گردد",
+  "table_reset_widths": "بازگرداندن عرض ستون‌ها",
+  "copied": "کپی شد",
+  "copy_failed": "کپی نشد.",
+  "copy_x": "کپی «{x}»",
+  "close": "بستن",
+  "table_stop": "توقف",
+  "table_x_done": "{count} انجام شد",
+  "table_x_failed": "{count} ناموفق",
+  "table_x_left": "{count} مانده"
 }

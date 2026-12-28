@@ -122,5 +122,15 @@
   "dashboard_latest_orders": "أحدث الطلبات",
   "dashboard_low_stock": "مخزون منخفض",
   "dashboard_view_all": "عرض الكل",
-  "dashboard_left": "متبقٍ {count}"
+  "dashboard_left": "متبقٍ {count}",
+  "table_resize_column": "اسحب لتغيير العرض، وانقر نقرًا مزدوجًا لإعادته",
+  "table_reset_widths": "إعادة تعيين عرض الأعمدة",
+  "copied": "تم النسخ",
+  "copy_failed": "تعذّر النسخ.",
+  "copy_x": "نسخ «{x}»",
+  "close": "إغلاق",
+  "table_stop": "إيقاف",
+  "table_x_done": "تم {count}",
+  "table_x_failed": "فشل {count}",
+  "table_x_left": "بقي {count}"
 }

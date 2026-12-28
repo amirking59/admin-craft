@@ -79,9 +79,27 @@ Wherever something with icons is picked, its options carry them too: a filter op
 
 A column of numbers or money takes `meta: { align: "end" }`, and its header, cells and loading skeleton line up on the end; ids stay at the start. One value per column: a second number (a discount) is its own column, not a line under the first. The id column's header is "#", with `meta: { label }` to name it in the View menu.
 
+A column's `size` is its width, and the one marked `meta: { grow: true }` takes what's left. Every column that holds a value, but the last, can be dragged wider or narrower by its header's end edge; a double click puts it back, and «Reset column widths» in the View menu puts them all back. A DataTable keeps the widths in this browser.
+
 Row actions go last, in `<div className="flex items-center justify-end gap-1">`, as icon-only `variant="ghost" size="icon"` buttons. `DialogButton` and `ConfirmDialogButton` take a `tooltip`, which is also their `aria-label`. Edit is the `Edit` icon; Delete is `Trash2` with `text-destructive hover:text-destructive`.
 
+A right-click on a row (a long press on a phone) offers what its `RowActions` menu does, copying the cell's value, clearing the filters and a refresh. In a text box or on a link, the browser's own menu stays.
+
 The table's own tools are 32px (`size="icon-sm"`); give the buttons in `actions` `size="sm"` to match.
+
+### Picked rows
+
+Give the table `getRowId`, and its rows can be picked; while any are, a bar over the footer exports them as a CSV and offers the table's `bulkActions`:
+
+```tsx
+const bulkActions: BulkAction<Product>[] = [
+  { label: m.table_delete, icon: Trash2, destructive: true, run: ({ productId }) => deleteProduct(productId, true) },
+];
+
+<DataTable getRowId={productKey} getRowLabel={productLabel} bulkActions={bulkActions} … />;
+```
+
+`run` is for one row. The action's dialog lists the picked rows by `getRowLabel`, runs them a few at a time and shows each one's result, with the API's message under one that failed. «Stop» leaves the rest, and «Try Again» runs whatever isn't done. So `run`'s API call passes `silent: true`, or each failure would show a toast too.
 
 ### Totals
 
@@ -99,6 +117,7 @@ Pass `filters` and the table shows a filter bar above the rows:
 
 - **Pinned filters** (`pinned: true`) sit first in the table's header (on a phone, in its top row, outside the ⋮ menu) and apply as you type. That's where a table's search box goes, never behind «+ Filter». Its label says what it searches.
 - **The rest** are added from «+ Filter», a searchable list, so a table with many filters stays easy to use. Each set filter shows as a chip, e.g. «Status: Pending, Shipped». Clicking a chip edits that filter alone in a popover, and its × removes it. A «+» after the chips adds another.
+- **A column's own filter** (`column: "customer"`, the column's id) is a box under that column's name instead. While the column is hidden, or left out of a narrow table, the filter is behind «+ Filter» again.
 - **Changes apply at once**, as in Linear: there's no Apply button. Picking an option applies right away; typing applies after a short pause.
 
 Every filter has a `name` (its URL key), a `label` (a message function) and a `type`; the bar draws the editor for the type:
@@ -111,7 +130,7 @@ Every filter has a `name` (its URL key), a `label` (a message function) and a `t
 | `number`                 |             | A range: a «from» and a «to» box, either of which may be empty. The value is `"min..max"` (`"100.."`, `"..500"`); `parseRange` splits it for the API.                     |
 | `custom`                 | `input`     | Your own field, reading its name and value from the form's field context.                                                                                                   |
 
-Any filter can also be `pinned`, set `formatValue` (how the chip reads the value; for a `number`, each end) and `onValueChange`.
+Any filter can also be `pinned` or have a `column`, set `formatValue` (how the chip reads the value; for a `number`, each end) and `onValueChange`.
 
 ```tsx
 const filters: FilterDef[] = [

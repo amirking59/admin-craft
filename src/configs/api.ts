@@ -28,6 +28,12 @@ export class ApiError extends Error {
   }
 }
 
+/** What went wrong, in words: the body's message, else a general one. */
+export const errorReason = (error: unknown) => {
+  const body = error instanceof ApiError ? (error.data as ApiErrorBody | undefined) : undefined;
+  return body?.error || body?.message || m.something_went_wrong();
+};
+
 interface ApiOptions extends Omit<RequestInit, "body"> {
   params?: object;
   body?: unknown;
@@ -99,8 +105,7 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}, r
       logout();
     } else if (!silent && !error.fieldErrors) {
       // Field errors show on the form's fields instead.
-      const errorBody = data as ApiErrorBody | undefined;
-      toast.error(errorBody?.error || errorBody?.message || m.something_went_wrong());
+      toast.error(errorReason(error));
     }
 
     throw error;

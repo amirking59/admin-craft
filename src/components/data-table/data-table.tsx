@@ -2,19 +2,21 @@ import { m } from "@/paraglide/messages.js";
 import {
   ColumnDef,
   ColumnFiltersState,
+  ColumnSizingState,
   RowData,
   RowSelectionState,
   SortingState,
   useTable,
 } from "@tanstack/react-table";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 import { RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
+  BulkAction,
   DataTableFeatures,
   dataTableFeatures,
   DataTableQueryParams,
@@ -33,6 +35,7 @@ import {
 } from "@/components/data-table/components/filter-bar";
 import { Pagination } from "@/components/data-table/components/pagination";
 import { StatStrip } from "@/components/data-table/components/stat-strip";
+import { TableContextMenu } from "@/components/data-table/components/table-context-menu";
 import { TableView } from "@/components/data-table/components/table-view";
 import { TableProvider } from "@/components/data-table/table-context";
 import { useDataTableQueryState } from "@/components/data-table/use-data-table-query-state";
@@ -56,11 +59,13 @@ interface DataTableProps<TData extends RowData> {
   rowHeight?: number;
   /**
    * A row's key, e.g. its id. Given, rows can be picked (a checkbox column), and a bar acts on what's picked: Export,
-   * and Delete with `onDeleteRows`. Must be stable, as `columns`.
+   * and the `bulkActions`. Must be stable, as `columns`.
    */
   getRowId?: (row: TData) => string;
-  /** Deletes the picked rows. Return the mutation's promise: a failure keeps the confirm dialog open. */
-  onDeleteRows?: (rows: TData[]) => Promise<unknown>;
+  /** What a row is called where picked ones are listed, e.g. its name. Its id by default. */
+  getRowLabel?: (row: TData) => string;
+  /** What can be done to the picked rows, e.g. delete them. The table reloads after each run. */
+  bulkActions?: BulkAction<TData>[];
 }
 
 const NOTHING_PICKED: RowSelectionState = {};
@@ -85,12 +90,15 @@ export function DataTable<TData extends RowData>({
   stats,
   rowHeight = 44,
   getRowId,
-  onDeleteRows,
+  getRowLabel,
+  bulkActions = [],
 }: DataTableProps<TData>) {
-  // Kept per table in this browser: which columns show, and the page size while the URL has none.
+  // Kept per table in this browser: which columns show, the widths they were dragged to, and the page size while the
+  // URL has none.
   const [columnVisibility, setColumnVisibility] = useLocalStorage(`table:${queryKey}:columns`, () =>
     getInitialColumnVisibility(columns),
   );
+  const [columnSizing, setColumnSizing] = useLocalStorage<ColumnSizingState>(`table:${queryKey}:widths`, {});
   const [pageSize, setPageSize] = useLocalStorage(`table:${queryKey}:page-size`, 10);
 
   const {
@@ -128,6 +136,8 @@ export function DataTable<TData extends RowData>({
     placeholderData: keepPreviousData,
   });
 
+  const queryClient = useQueryClient();
+
   // The refresh icon turns while a load runs and, once it's done, finishes the turn it's on (stopping where it
   // started) rather than snapping back from wherever it was.
   const [turning, setTurning] = useState(false);
@@ -155,6 +165,7 @@ export function DataTable<TData extends RowData>({
       sorting,
       columnFilters,
       columnVisibility,
+      columnSizing,
       rowSelection,
     },
     meta: { filters, id: queryKey },
@@ -164,6 +175,7 @@ export function DataTable<TData extends RowData>({
       setPage({ index: next.pageIndex + 1, size: next.pageSize });
     },
     onColumnVisibilityChange: setColumnVisibility,
+    onColumnSizingChange: setColumnSizing,
     // From the latest pick, not this render's: two quick clicks would otherwise keep only the second.
     onRowSelectionChange: (updater) =>
       setPicked((prev) => {
@@ -184,12 +196,13 @@ export function DataTable<TData extends RowData>({
   });
 
   const picking = table.getSelectedRowModel().rows.length > 0;
+  const container = useRef<HTMLDivElement>(null);
 
   return (
     <TableProvider table={table}>
-      <FilterBarProvider>
+      <FilterBarProvider container={container}>
         {/* Fills the height it's given: the rows take what the title, tools and footer leave, and scroll in it. */}
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div ref={container} className="flex min-h-0 flex-1 flex-col">
           <DataTableActions
             title={title}
             search={<PinnedFilters />}
@@ -230,7 +243,8 @@ export function DataTable<TData extends RowData>({
           {stats && <StatStrip stats={stats} values={data?.additional} loading={isPending} />}
 
           {/* Skeletons only on first load; later fetches dim the rows that are already there. */}
-          <div
+          <TableContextMenu
+            onRefresh={() => refetch({ cancelRefetch: false })}
             aria-busy={isFetching}
             className={cn("flex min-h-0 flex-1 flex-col transition-opacity", isFetching && !isPending && "opacity-60")}
           >
@@ -258,7 +272,7 @@ export function DataTable<TData extends RowData>({
                 )
               }
             />
-          </div>
+          </TableContextMenu>
 
           {/*
             Under the rows; on a phone, where the page scrolls, pinned to the screen's bottom while they run past it. While rows are picked it holds what to do with them,
@@ -275,7 +289,14 @@ export function DataTable<TData extends RowData>({
             >
               <Pagination />
             </div>
-            {getRowId && <BulkBar name={queryKey} onDelete={onDeleteRows} />}
+            {getRowId && (
+              <BulkBar
+                name={queryKey}
+                actions={bulkActions}
+                labelOf={getRowLabel}
+                onRan={() => queryClient.invalidateQueries({ queryKey: [queryKey] })}
+              />
+            )}
           </div>
         </div>
       </FilterBarProvider>

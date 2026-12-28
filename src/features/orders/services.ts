@@ -149,7 +149,8 @@ const createOrder = ({ customerId, items }: CreateOrderParams) =>
 const updateOrder = ({ orderId, items }: UpdateOrderParams) =>
   api(`/carts/${orderId}`, { method: "PUT", body: { merge: false, products: toApiProducts(items) } });
 
-const deleteOrder = (orderId: number) => api(`/carts/${orderId}`, { method: "DELETE" });
+/** `silent`: without the error's toast, for a caller that shows it (a bulk run, under each row). */
+export const deleteOrder = (orderId: number, silent = false) => api(`/carts/${orderId}`, { method: "DELETE", silent });
 
 export const useCreateOrder = () => {
   const queryClient = useQueryClient();
@@ -173,11 +174,10 @@ export const useUpdateOrder = () => {
   });
 };
 
-/** Deletes one or several (DummyJSON deletes one at a time), with one toast for all. */
-export const useDeleteOrders = () => {
+export const useDeleteOrder = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (ids: number[]) => Promise.all(ids.map(deleteOrder)),
+    mutationFn: (orderId: number) => deleteOrder(orderId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       toast.success(m.delete_success());

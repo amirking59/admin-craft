@@ -1,26 +1,31 @@
 import { m } from "@/paraglide/messages.js";
 import { useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
-import { DataTable, DataTableFeatures, FilterDef, MoneyCell, RowActions } from "@/components/data-table";
+import { BulkAction, DataTable, DataTableFeatures, FilterDef, MoneyCell, RowActions } from "@/components/data-table";
 import { DialogButton } from "@/components/dialog-button";
 import { formatNumber, initials } from "@/lib/utils";
 import { Order } from "@/features/orders/types";
-import { getOrders, useCustomerOptions, useDeleteOrders, orderStats } from "@/features/orders/services";
+import { deleteOrder, getOrders, useCustomerOptions, useDeleteOrder, orderStats } from "@/features/orders/services";
 import { OrderForm } from "@/features/orders/components/order-form";
 
 // DummyJSON filters carts by customer only.
 const filters: FilterDef[] = [
-  { name: "customer", label: m.orders_customer, type: "select", useOptions: useCustomerOptions },
+  { name: "customer", label: m.orders_customer, type: "select", useOptions: useCustomerOptions, column: "customer" },
 ];
 
 // To the cent: the subtraction leaves float dust (14.230000000000004), which an export would carry.
 const discountOf = (order: Order) => Math.round((order.total - order.discountedTotal) * 100) / 100;
 const orderKey = (order: Order) => String(order.orderId);
+const orderLabel = (order: Order) => `#${order.orderId} · ${order.customerName}`;
+
+const bulkActions: BulkAction<Order>[] = [
+  { label: m.table_delete, icon: Trash2, destructive: true, run: ({ orderId }) => deleteOrder(orderId, true) },
+];
 
 export const OrderTable = () => {
-  const { mutateAsync: deleteOrders } = useDeleteOrders();
+  const { mutateAsync: removeOrder } = useDeleteOrder();
 
   // Must be stable: cells render as components (see DataTable), and the delete dialog's state lives in one.
   const columns = useMemo<ColumnDef<DataTableFeatures, Order>[]>(
@@ -113,12 +118,12 @@ export const OrderTable = () => {
           <RowActions
             item={m.orders_order()}
             edit={(close) => <OrderForm prevData={row.original} onClose={close} />}
-            onDelete={() => deleteOrders([row.original.orderId])}
+            onDelete={() => removeOrder(row.original.orderId)}
           />
         ),
       },
     ],
-    [deleteOrders],
+    [removeOrder],
   );
 
   return (
@@ -140,7 +145,8 @@ export const OrderTable = () => {
       ]}
       initialSort={{ desc: false, id: "orderId" }}
       getRowId={orderKey}
-      onDeleteRows={(orders) => deleteOrders(orders.map((order) => order.orderId))}
+      getRowLabel={orderLabel}
+      bulkActions={bulkActions}
     />
   );
 };
