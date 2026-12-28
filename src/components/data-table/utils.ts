@@ -1,5 +1,6 @@
 import { Column, ColumnDef, ColumnFiltersState, RowData } from "@tanstack/react-table";
 import dayjs from "dayjs";
+import { inCalendar } from "@/lib/date";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { DataTableFeatures, DataTableFilters, FilterOption } from "@/components/data-table/types";
@@ -71,7 +72,7 @@ const range = (from: dayjs.Dayjs, to: dayjs.Dayjs) =>
  * day's end. Like datePresets, the URL keeps the dates, so a shared link shows the same rows later.
  */
 export const dateRangePresets = (): FilterOption[] => {
-  const today = dayjs();
+  const today = inCalendar();
   const lastMonth = today.subtract(1, "month");
   return [
     { label: m.table_today(), value: range(today, today) },

@@ -21,7 +21,8 @@ import { TextField } from "@/components/form/text-field";
 import { useAppForm } from "@/components/form/use-app-form";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { Calendar, calendarInitialFocus } from "@/components/ui/calendar";
+import { DateCalendar } from "@/components/date-calendar";
+import { calendarInitialFocus } from "@/components/ui/calendar";
 import {
   Combobox,
   ComboboxContent,
@@ -575,7 +576,7 @@ function FilterCalendar({
   if (range) {
     const [from, to] = parseRange(value);
     return (
-      <Calendar
+      <DateCalendar
         mode="range"
         className={className}
         value={from && to ? [toDay(from), toDay(to)] : null}
@@ -588,7 +589,7 @@ function FilterCalendar({
   }
 
   return (
-    <Calendar
+    <DateCalendar
       mode="single"
       deselectable
       className={className}

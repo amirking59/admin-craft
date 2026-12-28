@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { Button } from "@/components/ui/button";
-import { Calendar, calendarInitialFocus } from "@/components/ui/calendar";
+import { DateCalendar } from "@/components/date-calendar";
+import { calendarInitialFocus } from "@/components/ui/calendar";
 import { toDay } from "@/components/ui/date-picker";
 import { inputTriggerClassName } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -44,7 +45,7 @@ function DateTimePicker({ onChange, value, disabled, placeholder, ...props }: Da
 
       <PopoverContent className="w-auto p-0" initialFocus={calendarInitialFocus}>
         <div className="sm:flex">
-          <Calendar
+          <DateCalendar
             mode="single"
             value={value ? toDay(value) : null}
             // A new day keeps the time picked beside it.

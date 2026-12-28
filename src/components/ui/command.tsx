@@ -4,7 +4,7 @@ import * as React from "react";
 import * as CommandPrimitive from "@ui-sdk/react/command";
 import { cn } from "cn";
 
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
 import { SearchIcon } from "lucide-react";
 
@@ -44,10 +44,10 @@ function CommandDialog({
         overlayClassName="duration-0"
         showCloseButton={showCloseButton}
       >
-        <DialogHeader className="sr-only">
+        <div className="sr-only">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
+        </div>
         {children}
       </DialogContent>
     </Dialog>

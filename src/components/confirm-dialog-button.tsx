@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, ButtonProps } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CopyButton } from "@/components/copy-button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -89,7 +90,7 @@ export function ConfirmDialog({
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={open}>
       {children}
-      <AlertDialogContent>
+      <AlertDialogContent initialFocus={confirmText ? "#confirm-dialog-typing-gate" : undefined}>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <DialogIcon className={cn("size-5", okVariant === "destructive" ? "text-destructive" : "text-amber-500")} />
@@ -99,19 +100,21 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         {confirmText && (
           <Field>
-            <FieldLabel htmlFor="confirm-dialog-typing-gate">
-              {confirmTextLabel || (
-                <span>
-                  {typeBefore}
-                  <span className="font-mono font-semibold text-destructive">{confirmText}</span>
-                  {typeAfter}
-                </span>
-              )}
-            </FieldLabel>
+            <div className="flex items-start gap-1">
+              <FieldLabel htmlFor="confirm-dialog-typing-gate" className="min-w-0 shrink leading-6 wrap-anywhere">
+                {confirmTextLabel || (
+                  <span>
+                    {typeBefore}
+                    <span className="font-mono font-semibold text-destructive">{confirmText}</span>
+                    {typeAfter}
+                  </span>
+                )}
+              </FieldLabel>
+              <CopyButton value={confirmText} />
+            </div>
             <Input
               id="confirm-dialog-typing-gate"
               autoComplete="off"
-              autoFocus
               value={typed}
               placeholder={confirmText}
               onChange={(e) => setTyped(e.target.value)}
@@ -128,6 +131,7 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{cancelTitle || m.cancel()}</AlertDialogCancel>
           <Button
+            aria-keyshortcuts="Control+Enter Meta+Enter"
             autoFocus={!confirmText}
             onClick={handleConfirm}
             variant={okVariant}

@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { inCalendar } from "@/lib/date";
 import { formatDate, formatNumber, humanizeDuration } from "@/lib/utils";
 
 /*
@@ -23,9 +24,9 @@ interface DateCellProps {
 
 /** "3 days ago" within a week; before that the day: "28 Nov", or "23 May 2024" in another year. */
 const shortDate = (value: string) => {
-  const date = dayjs(value);
+  const date = inCalendar(value);
   if (Math.abs(dayjs().diff(date, "day")) < 7) return humanizeDuration(value);
-  return date.format(date.isSame(dayjs(), "year") ? "D MMM" : "D MMM YYYY");
+  return date.format(date.year() === inCalendar().year() ? "D MMM" : "D MMM YYYY");
 };
 
 /** A moment, short and muted (see `shortDate`), with the full date and time on hover. "—" when there's none. */

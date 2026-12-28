@@ -1,4 +1,5 @@
 import dayjs, { Dayjs } from "dayjs";
+import { inCalendar } from "@/lib/date";
 export { cn } from "cn";
 
 export const convertCase = (
@@ -30,10 +31,11 @@ export const convertCase = (
   return finalTransform(words.map(transform).join(delimiter));
 };
 
+/** "2026/12/28 14:05:00", in the page's calendar. */
 export const formatDate = (date?: string | Date | Dayjs | null, showTime = true): string => {
   if (!date) return "";
 
-  return dayjs(date).format(`YYYY/MM/DD${showTime ? " HH:mm:ss" : ""}`);
+  return inCalendar(date).format(`YYYY/MM/DD${showTime ? " HH:mm:ss" : ""}`);
 };
 
 export const humanizeDuration = (date: string | Date | Dayjs) => {

@@ -36,6 +36,7 @@ function DialogContent({
   overlayClassName,
   children,
   showCloseButton = true,
+  onScroll,
   ...props
 }: Omit<React.ComponentProps<typeof DialogPrimitive.DialogContent>, "children"> & {
   overlayClassName?: string;
@@ -45,24 +46,36 @@ function DialogContent({
   return (
     <>
       <DialogOverlay className={overlayClassName} />
-      {/* A dialog taller than the window scrolls over the page. In a grid, `m-auto` centers a short dialog and lets a
-          tall one start at the top. */}
+      {/* A dialog is at most as tall as the window: its body scrolls, between a header and a footer that stay in view.
+          In a grid, `m-auto` centers it. It sets its own text styles, or one opened from a table's cell takes the
+          cell's (`whitespace-nowrap`), as it's inside it on the page. */}
       <DialogPrimitive.DialogViewport className="fixed inset-0 grid overflow-y-auto overscroll-contain py-4">
         <DialogPrimitive.DialogContent
           className={cn(
-            "relative m-auto grid w-full max-w-[calc(100%-2rem)] gap-6 rounded-xl bg-popover p-6 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 ease-out outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95",
+            "group/dialog-content relative m-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] scroll-py-18 flex-col gap-6 overflow-y-auto overscroll-contain rounded-xl bg-popover p-6 text-start text-sm font-normal whitespace-normal text-popover-foreground ring-1 ring-foreground/10 duration-100 ease-out outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95",
             className,
           )}
+          onScroll={(event) => {
+            // The header draws its hairline once something has scrolled under it.
+            event.currentTarget.toggleAttribute("data-scrolled", event.currentTarget.scrollTop > 0);
+            onScroll?.(event);
+          }}
           {...props}
         >
           {children}
           {showCloseButton && (
-            <DialogPrimitive.DialogClose
-              render={<Button variant="ghost" className="absolute end-4 top-4" size="icon-sm" />}
+            // Takes no room, and stays in the corner with the header. Last, so it isn't what opens focused.
+            <div
+              data-slot="dialog-corner"
+              className="absolute inset-x-0 top-0 z-20 order-first h-0 group-has-data-[slot=dialog-header]/dialog-content:sticky group-has-data-[slot=dialog-header]/dialog-content:-top-6 group-has-data-[slot=dialog-header]/dialog-content:-mx-6 group-has-data-[slot=dialog-header]/dialog-content:-mt-6"
             >
-              <XIcon />
-              <span className="sr-only">Close</span>
-            </DialogPrimitive.DialogClose>
+              <DialogPrimitive.DialogClose
+                render={<Button variant="ghost" className="absolute end-4 top-4" size="icon-sm" />}
+              >
+                <XIcon />
+                <span className="sr-only">Close</span>
+              </DialogPrimitive.DialogClose>
+            </div>
           )}
         </DialogPrimitive.DialogContent>
       </DialogPrimitive.DialogViewport>
@@ -70,11 +83,25 @@ function DialogContent({
   );
 }
 
+/** The title and description. First in the dialog: it stays at the top while the body scrolls under it. */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />;
+  return (
+    <div
+      data-slot="dialog-header"
+      className={cn(
+        // The negative insets are the dialog's padding, which a sticky box would keep clear of.
+        "sticky -top-6 z-10 -mx-6 -mt-6 -mb-3 flex flex-col gap-2 border-b border-transparent bg-popover px-6 pt-6 pb-3 group-has-[>[data-slot=dialog-corner]]/dialog-content:pe-14 in-data-scrolled:border-border",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
-/** The actions, on a strip across the dialog's foot under a hairline, as the table ends in its footer. Last in the dialog. */
+/**
+ * The actions, on a strip across the dialog's foot under a hairline, as the table ends in its footer. Last in the
+ * dialog: it stays at the bottom while the body scrolls under it.
+ */
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -87,7 +114,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-6 mt-2 -mb-6 flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end",
+        "sticky -bottom-6 z-10 -mx-6 mt-2 -mb-6 flex flex-col-reverse gap-2 border-t bg-popover px-6 py-4 sm:flex-row sm:justify-end",
         className,
       )}
       {...props}

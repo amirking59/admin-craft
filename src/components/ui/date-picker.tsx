@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { Button } from "@/components/ui/button";
-import { Calendar, calendarInitialFocus } from "@/components/ui/calendar";
+import { DateCalendar } from "@/components/date-calendar";
+import { calendarInitialFocus } from "@/components/ui/calendar";
 import { inputTriggerClassName } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDate } from "@/lib/utils";
@@ -56,7 +57,7 @@ function DatePicker({ disabled, placeholder, mode, onChange, value, ...props }: 
 
         <PopoverContent className="w-auto p-0" initialFocus={calendarInitialFocus}>
           <div className="sm:flex">
-            <Calendar
+            <DateCalendar
               mode="single"
               // The calendar works on days ("2026-10-16"); the field keeps the day's start as an ISO timestamp.
               value={value ? toDay(value) : null}
@@ -89,7 +90,7 @@ function DatePicker({ disabled, placeholder, mode, onChange, value, ...props }: 
 
         <PopoverContent className="w-auto p-0" initialFocus={calendarInitialFocus}>
           <div className="sm:flex">
-            <Calendar
+            <DateCalendar
               mode="range"
               value={value?.from && value?.to ? [toDay(value.from), toDay(value.to)] : null}
               onValueChange={(range) =>

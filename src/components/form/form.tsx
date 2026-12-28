@@ -46,5 +46,5 @@ export function SubmitButton(props: Omit<ButtonProps, "type" | "loading">) {
   const form = useFormContext();
   const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
 
-  return <Button {...props} type="submit" loading={isSubmitting} />;
+  return <Button aria-keyshortcuts="Control+Enter Meta+Enter" {...props} type="submit" loading={isSubmitting} />;
 }
