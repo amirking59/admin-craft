@@ -83,6 +83,7 @@
   "table_save_view": "Save view",
   "table_save_current_view": "Save current view…",
   "required": "required",
+  "field_required": "Required",
   "discard_changes_title": "Discard changes?",
   "discard_changes_description": "What you've entered will be lost.",
   "discard": "Discard",

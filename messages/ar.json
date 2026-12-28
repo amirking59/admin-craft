@@ -83,6 +83,7 @@
   "table_save_view": "حفظ طريقة العرض",
   "table_save_current_view": "حفظ طريقة العرض الحالية…",
   "required": "مطلوب",
+  "field_required": "هذا الحقل مطلوب",
   "discard_changes_title": "تجاهل التغييرات؟",
   "discard_changes_description": "ستفقد ما أدخلته.",
   "discard": "تجاهل",

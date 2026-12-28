@@ -83,6 +83,7 @@
   "table_save_view": "ذخیره نما",
   "table_save_current_view": "ذخیره نمای فعلی…",
   "required": "الزامی",
+  "field_required": "این را پر کنید",
   "discard_changes_title": "تغییرات نادیده گرفته شود؟",
   "discard_changes_description": "اطلاعاتی که وارد کرده‌اید از بین می‌رود.",
   "discard": "نادیده گرفتن",

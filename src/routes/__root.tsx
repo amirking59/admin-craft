@@ -1,6 +1,5 @@
 import appCss from "@/styles.css?url";
 import { useEffect } from "react";
-import { z } from "zod";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/react-router";
 import { m } from "@/paraglide/messages.js";
@@ -9,10 +8,11 @@ import { ThemeProvider } from "@/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorPage } from "@/components/error-page";
 import { NotFoundPage } from "@/components/not-found-page";
+import { wordZodErrors } from "@/lib/zod-messages";
 import "@/lib/date";
 
-// Zod's built-in validation messages in the current language. Changing the language reloads the page.
-z.config(z.locales[getLocale()]());
+// Zod's validation messages in the current language. Changing the language reloads the page.
+wordZodErrors();
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({

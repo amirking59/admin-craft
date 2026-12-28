@@ -23,18 +23,28 @@ export function Form({ className, children }: { className?: string; children: Re
     return () => setUnsaved?.(false);
   }, [unsaved, setUnsaved]);
 
+  // Heard on the element, not through React, which listens at the root: a dialog opened from a form is inside that form,
+  // and the browser stops a form's submit at the form around it, so React would never hear it and the page would reload.
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const submit = async (event: SubmitEvent) => {
+      if (event.target !== element) return;
+      event.preventDefault();
+      await form.handleSubmit();
+      // A task later, once the errors have rendered.
+      setTimeout(() => element.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
+    };
+    element.addEventListener("submit", submit);
+    return () => element.removeEventListener("submit", submit);
+  }, [form]);
+
   return (
     <form
       ref={ref}
       // The schema validates, not the browser.
       noValidate
       className={className}
-      onSubmit={async (event) => {
-        event.preventDefault();
-        await form.handleSubmit();
-        // A task later, once the errors have rendered.
-        setTimeout(() => ref.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
-      }}
     >
       {children}
     </form>

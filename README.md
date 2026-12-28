@@ -48,7 +48,7 @@ The build is a static SPA. Serve `dist/client` and rewrite unknown paths to `/_s
 - Use a text with `m.some_key()` from `@/paraglide/messages.js`. Keys are snake_case; feature texts start with the feature's name (`orders_title`).
 - English is the default. The language picked in the user menu is stored in `localStorage`, and switching reloads the page: Paraglide's messages aren't reactive, so a reload is what updates every text and the page direction together.
 - Arabic and Persian are right-to-left. `<html dir>` and the sidebar's side follow `getTextDirection()`, and styles use logical classes (`ms-*`, `pe-*`, `start-*`), never `ml-*`/`right-*`.
-- Zod's validation messages follow the language too (`z.config` in `src/routes/__root.tsx`).
+- Zod's validation messages follow the language too (`src/lib/zod-messages.ts`), with "Required" for a field left empty.
 - To add a language, add its code to `project.inlang/settings.json`, add `messages/<code>.json`, and give it a label in `src/components/app-sidebar/nav-user/locale-select.tsx`.
 
 ## Data tables

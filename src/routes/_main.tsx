@@ -26,10 +26,12 @@ function Layout() {
           The panel's whole width, and the height under the header: a table fills it (and only its rows scroll), a
           longer page scrolls here, under the header. The scrollbar's lane is kept on both sides, shown or not, so
           nothing moves when it comes or goes and the page stays centred: 10px of lane + 14px = the header's 24px.
+          `relative` makes it the box its absolute children are placed in (e.g. sr-only text), so they scroll with it
+          instead of stretching the window below the panel.
         */}
         <div
           id="content"
-          className="flex min-h-0 flex-1 flex-col px-4 pt-6 md:[scrollbar-gutter:stable_both-edges] md:overflow-y-auto md:px-3.5"
+          className="relative flex min-h-0 flex-1 flex-col px-4 pt-6 md:[scrollbar-gutter:stable_both-edges] md:overflow-y-auto md:px-3.5"
         >
           <Outlet />
         </div>
